@@ -219,6 +219,51 @@ body.drawer-open .drawer{transform:translateX(0)}
   pointer-events:none;z-index:999;box-shadow:0 8px 26px rgba(0,0,0,.5);
   max-width:88%;text-align:center}
 .toast.show{transform:translateX(-50%) translateY(0)}
+
+.ind-box{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+.ind-cell{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px;text-align:center}
+.ind-cell .l{font-size:8px;color:var(--muted)}
+.ind-cell .v{font-size:11px;font-weight:800;margin-top:1px}
+
+
+.fund-card{background:linear-gradient(135deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.fund-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.fund-name{font-size:13px;font-weight:800}
+.fund-risk{font-size:9px;padding:2px 7px;border-radius:10px;font-weight:700}
+.risk-low{background:rgba(0,227,157,.15);color:var(--green)}
+.risk-mid{background:rgba(255,201,77,.15);color:var(--gold)}
+.risk-high{background:rgba(255,77,94,.15);color:var(--red)}
+.fund-info{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:6px 0}
+.fund-info div{background:rgba(0,0,0,.2);border-radius:6px;padding:4px;text-align:center}
+.fund-info .l{font-size:8px;color:var(--muted)}
+.fund-info .v{font-size:11px;font-weight:800;margin-top:1px}
+.fund-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.fund-actions button{padding:7px;font-size:10px;font-weight:800;border:none;border-radius:7px;cursor:pointer}
+.fund-invest{background:var(--green);color:#03261b}
+.fund-claim{background:var(--gold);color:#2a2103}
+.fund-early{background:rgba(255,77,94,.15);color:var(--red);border:1px solid rgba(255,77,94,.3)!important}
+.fund-progress{height:5px;background:#1b2532;border-radius:4px;margin-top:5px;overflow:hidden}
+.fund-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--blue));width:0;transition:.4s}
+.fund-timer{font-size:9px;color:var(--muted);margin-top:3px;text-align:center}
+
+
+.level-box{background:linear-gradient(135deg,#1a152d,#0c0817);border:1px solid #2d1f4a;border-radius:12px;padding:12px;margin-bottom:8px}
+.level-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.level-name{font-size:14px;font-weight:800;color:var(--gold)}
+.level-xp{font-size:10px;color:var(--muted)}
+.level-bar{height:8px;background:#1b2532;border-radius:4px;overflow:hidden;margin-bottom:5px}
+.level-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--gold));transition:.4s}
+.shop-item{display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--card2);border-radius:10px;margin-bottom:6px;border:1px solid var(--line)}
+.shop-item .nm{font-size:12px;font-weight:700}
+.shop-item .pr{font-size:11px;color:var(--gold);font-weight:800;margin-top:3px}
+.shop-item button{padding:7px 14px;font-size:11px;font-weight:800;border:none;border-radius:8px;cursor:pointer;background:var(--blue);color:#fff}
+.shop-item button.owned{background:rgba(0,227,157,.15);color:var(--green);border:1px solid rgba(0,227,157,.3)}
+.goal-row{display:flex;gap:8px;margin-bottom:8px}
+.goal-row input{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:12px;text-align:center}
+.lev-btns{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}
+.lev-btns button{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:11px;font-weight:800;cursor:pointer;color:var(--txt)}
+.lev-btns button.active{background:linear-gradient(135deg,var(--blue),var(--purple));border-color:transparent;color:#fff}
+
 </style>
 </head>
 <body>
@@ -243,6 +288,12 @@ body.drawer-open .drawer{transform:translateX(0)}
   <div class="menu-item" data-view="account"><span class="ic">👤</span>حسابي</div>
   <div class="menu-item" data-view="history"><span class="ic">📜</span>السجل</div>
   <div class="menu-item" data-view="tasks"><span class="ic">🎯</span>المهام</div>
+  <div class="menu-item" data-view="funds"><span class="ic">📦</span>صناديق استثمارية</div>
+  <div class="menu-item" data-view="level"><span class="ic">🏆</span>مستواي</div>
+  <div class="menu-item" data-view="shop"><span class="ic">🛒</span>المتجر</div>
+  <div class="menu-item" data-view="goals"><span class="ic">🎯</span>أهدافي</div>
+  <div class="menu-item" data-view="stats"><span class="ic">📊</span>إحصائياتي</div>
+  <div class="menu-item" data-view="admin" id="menuAdmin" style="display:none"><span class="ic">👑</span>لوحة الأدمن</div>
   <div class="menu-sep">عام</div>
   <div class="menu-item" data-view="settings"><span class="ic">⚙️</span>الإعدادات</div>
 </div>
@@ -273,6 +324,7 @@ body.drawer-open .drawer{transform:translateX(0)}
       <button data-tf="15m">15د</button>
       <button data-tf="1h">1س</button>
     </div>
+    <div class="ind-box" id="indBox"></div>
   </div>
 
   <div class="card">
@@ -338,6 +390,86 @@ body.drawer-open .drawer{transform:translateX(0)}
   <div class="card">
     <div class="card-h"><span class="dot"></span>المهام اليومية</div>
     <div id="tasksBox"><div class="empty">جارٍ الحساب...</div></div>
+  </div>
+</div>
+
+<!-- ===== VIEW: FUNDS ===== -->
+<div class="view" id="view-funds">
+  <div class="balance">
+    <div class="b-label">إجمالي الاستثمار</div>
+    <div class="b-val"><span id="fundsInvested">0</span><small>QUO</small></div>
+    <div class="b-grid">
+      <div class="b-cell"><div class="l">الربح الحالي</div><div class="v g" id="fundsProfit">0</div></div>
+      <div class="b-cell"><div class="l">الصناديق النشطة</div><div class="v y" id="fundsActive">0</div></div>
+      <div class="b-cell"><div class="l">إجمالي الاستثمارات</div><div class="v" id="fundsCount">0</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>صناديق استثمارية</div>
+    <div id="fundsTypes"><div class="empty">جارٍ التحميل...</div></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>استثماراتي</div>
+    <div id="fundsMy"><div class="empty">لا استثمارات</div></div>
+  </div>
+</div>
+
+<!-- ===== VIEW: LEVEL ===== -->
+<div class="view" id="view-level">
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>مستواي</div>
+    <div id="levelBox"><div class="empty">جارٍ التحميل...</div></div>
+  </div>
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>الرافعة المالية</div>
+    <div class="lev-btns" id="levBtns">
+      <button data-lev="1" class="active">×1</button>
+      <button data-lev="2">×2</button>
+      <button data-lev="5">×5</button>
+      <button data-lev="10">×10</button>
+      <button data-lev="20">×20</button>
+    </div>
+    <div style="font-size:10px;color:var(--muted);margin-top:8px;text-align:center">الرافعة تضاعف الربح والخسارة — استخدمها بحذر</div>
+  </div>
+</div>
+
+<!-- ===== VIEW: SHOP ===== -->
+<div class="view" id="view-shop">
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>المتجر</div>
+    <div id="shopBox"><div class="empty">جارٍ التحميل...</div></div>
+  </div>
+</div>
+
+<!-- ===== VIEW: GOALS ===== -->
+<div class="view" id="view-goals">
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>أهدافي اليومية</div>
+    <div class="goal-row"><input id="goalTarget" type="number" placeholder="هدف الربح"></div>
+    <div class="goal-row"><input id="goalLoss" type="number" placeholder="حد الخسارة"></div>
+    <button class="btn primary" onclick="saveGoals()">حفظ الأهداف</button>
+    <div style="font-size:10px;color:var(--muted);margin-top:8px;text-align:center">عند تجاوز الخسارة، توقف عن التداول</div>
+  </div>
+</div>
+
+<!-- ===== VIEW: STATS ===== -->
+<div class="view" id="view-stats">
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>إحصائياتي</div>
+    <div id="statsBox"><div class="empty">جارٍ الحساب...</div></div>
+  </div>
+</div>
+
+<!-- ===== VIEW: ADMIN ===== -->
+<div class="view" id="view-admin">
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>لوحة الأدمن</div>
+    <input class="set-input" id="adminSearch" placeholder="ابحث بالآيدي أو المستخدم">
+    <button class="btn primary" onclick="loadAdminUsers()">تحديث</button>
+  </div>
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>المستخدمون</div>
+    <div id="adminUsersBox"><div class="empty">اضغط تحديث</div></div>
   </div>
 </div>
 
@@ -842,6 +974,12 @@ function showView(v) {
   if (v === 'history') { loadOpen(); loadSpot(); }
   if (v === 'tasks') { loadOpen(); loadSpot(); renderTasks(); }
   if (v === 'settings') $('apiBase').value = API_BASE;
+  if (v === 'stats') loadStats();
+  if (v === 'funds') loadFunds();
+  if (v === 'level') loadLevel();
+  if (v === 'shop') loadShop();
+  if (v === 'goals') loadGoals();
+  if (v === 'admin') loadAdminUsers();
 }
 
 /* ===== Settings ===== */
@@ -865,12 +1003,326 @@ document.querySelectorAll('#tf button').forEach(b => {
   };
 });
 
+
+
+
+/* ===== SUPER_UI_V5 ===== */
+let currentLeverage = 1;
+
+async function loadLevel() {
+  try {
+    const r = await api('/api/v5/level');
+    if (!r.ok) return;
+    $('levelBox').innerHTML =
+      '<div class="level-box">' +
+      '<div class="level-top"><span class="level-name">' + r.name + '</span>' +
+      '<span class="level-xp">' + (r.xp || 0) + ' XP</span></div>' +
+      '<div class="level-bar"><i style="width:' + (r.progress || 0) + '%"></i></div>' +
+      '<div style="font-size:10px;color:var(--muted);text-align:center">' +
+      (r.next_xp ? 'المستوى القادم عند ' + r.next_xp + ' XP' : '🏆 أعلى مستوى!') + '</div>' +
+      '</div>';
+  } catch(e) {}
+}
+
+async function loadShop() {
+  try {
+    const r = await api('/api/v5/shop');
+    if (!r.ok) return;
+    const box = $('shopBox');
+    const owned = r.owned || [];
+    const items = r.items || {};
+    box.innerHTML = '<div style="font-size:11px;color:var(--gold);text-align:center;margin-bottom:10px">💎 رصيدك: ' + (r.coins || 0) + ' QUO</div>' +
+      Object.keys(items).map(k => {
+        const it = items[k];
+        const isOwned = owned.includes(k);
+        return '<div class="shop-item">' +
+          '<div><div class="nm">' + it.name + '</div><div class="pr">' + it.price + ' QUO</div></div>' +
+          (isOwned ? '<button class="owned" disabled>ممتلك ✓</button>' :
+                     '<button onclick="buyItem(\'' + k + '\',' + it.price + ')">شراء</button>') +
+          '</div>';
+      }).join('');
+  } catch(e) {}
+}
+
+async function buyItem(item, price) {
+  if (!confirm('شراء ' + item + ' بـ ' + price + ' QUO؟')) return;
+  try {
+    const r = await fetch(API_BASE + '/api/v5/shop/buy', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ initData: INIT, item: item })
+    }).then(x => x.json());
+    if (r.ok) { toast('✅ تم الشراء: ' + r.name); loadShop(); loadMe(); }
+    else toast('❌ ' + (r.error || 'خطأ'));
+  } catch(e) { toast('تعذر الاتصال'); }
+}
+
+async function loadGoals() {
+  try {
+    const r = await api('/api/v5/goals');
+    if (!r.ok) return;
+    const g = r.goal || {};
+    $('goalTarget').value = g.daily_target || '';
+    $('goalLoss').value = g.daily_loss || '';
+  } catch(e) {}
+}
+
+async function saveGoals() {
+  const target = parseFloat($('goalTarget').value || 0);
+  const loss = parseFloat($('goalLoss').value || 0);
+  try {
+    const r = await fetch(API_BASE + '/api/v5/goals', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ initData: INIT, daily_target: target, daily_loss: loss })
+    }).then(x => x.json());
+    if (r.ok) toast('✅ حُفظت الأهداف');
+    else toast('❌ ' + (r.error || 'خطأ'));
+  } catch(e) { toast('تعذر الاتصال'); }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const btns = document.querySelectorAll('#levBtns button');
+  btns.forEach(b => b.onclick = () => {
+    btns.forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    currentLeverage = parseInt(b.dataset.lev);
+    toast('⚙️ الرافعة: ×' + currentLeverage);
+  });
+});
+
+/* ===== FUNDS_UI_V1 ===== */
+let fundTypes = {};
+
+function riskClass(r) {
+  if (r === 'منخفض') return 'risk-low';
+  if (r === 'متوسط') return 'risk-mid';
+  return 'risk-high';
+}
+
+async function loadFunds() {
+  try {
+    const r = await api('/api/v4/funds');
+    if (!r.ok) return;
+    fundTypes = r.types || {};
+    const typesBox = $('fundsTypes');
+    typesBox.innerHTML = Object.keys(fundTypes).map(key => {
+      const f = fundTypes[key];
+      return '<div class="fund-card">' +
+        '<div class="fund-head"><span class="fund-name">' + f.name + '</span>' +
+        '<span class="fund-risk ' + riskClass(f.risk) + '">' + f.risk + '</span></div>' +
+        '<div class="fund-info">' +
+        '<div><div class="l">ربح يومي</div><div class="v g">' + f.daily + '%</div></div>' +
+        '<div><div class="l">المدة</div><div class="v y">' + f.days + ' يوم</div></div>' +
+        '<div><div class="l">الحد الأدنى</div><div class="v">' + f.min + '</div></div>' +
+        '</div>' +
+        '<button class="btn primary" onclick="investFund(\'' + key + '\',' + f.min + ')">استثمر</button>' +
+        '</div>';
+    }).join('');
+
+    $('fundsInvested').textContent = fmt(r.total_invested || 0, 2);
+    $('fundsProfit').textContent = fmt(r.total_profit || 0, 4);
+    $('fundsActive').textContent = (r.funds || []).filter(f => f.status === 'active').length;
+    $('fundsCount').textContent = (r.funds || []).length;
+
+    const myBox = $('fundsMy');
+    const active = (r.funds || []).filter(f => f.claimed === 0);
+    if (!active.length) {
+      myBox.innerHTML = '<div class="empty">لا استثمارات نشطة</div>';
+      return;
+    }
+    myBox.innerHTML = active.map(f => {
+      const now = Math.floor(Date.now() / 1000);
+      const pct = Math.min(100, Math.max(0, (now - f.start_ts) / (f.end_ts - f.start_ts) * 100));
+      const leftDays = Math.max(0, Math.floor((f.end_ts - now) / 86400));
+      const leftHours = Math.max(0, Math.floor(((f.end_ts - now) % 86400) / 3600));
+      const typeName = (fundTypes[f.type] && fundTypes[f.type].name) || f.type;
+      const status = f.matured ? '✅ جاهز للاستلام' : '⏳ نشط';
+      return '<div class="fund-card">' +
+        '<div class="fund-head"><span class="fund-name">' + typeName + '</span>' +
+        '<span class="st st-open">' + status + '</span></div>' +
+        '<div class="fund-info">' +
+        '<div><div class="l">المبلغ</div><div class="v">' + fmt(f.amount, 2) + '</div></div>' +
+        '<div><div class="l">ربح متاح</div><div class="v g">+' + fmt(f.current_profit || 0, 4) + '</div></div>' +
+        '<div><div class="l">الإجمالي</div><div class="v y">' + fmt(f.total_return, 2) + '</div></div>' +
+        '</div>' +
+        '<div class="fund-progress"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="fund-timer">⏱️ ' + leftDays + ' يوم · ' + leftHours + ' ساعة</div>' +
+        '<div class="fund-actions">' +
+        (f.matured ?
+          '<button class="fund-claim" onclick="claimFund(' + f.id + ')">استلام</button>' :
+          '<button class="fund-early" onclick="earlyCloseFund(' + f.id + ')">إغلاق مبكر</button>') +
+        '<button class="fund-early" onclick="this.blur()" disabled style="opacity:.4">—</button>' +
+        '</div>' +
+        '</div>';
+    }).join('');
+  } catch(e) {}
+}
+
+async function investFund(type, min) {
+  const v = prompt('كم QUO تريد أن تستثمر؟\nالحد الأدنى: ' + min);
+  if (!v) return;
+  const amount = parseFloat(v);
+  if (!amount || amount < min) return toast('الحد الأدنى ' + min + ' QUO');
+  try {
+    const r = await fetch(API_BASE + '/api/v4/funds/invest', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ initData: INIT, type: type, amount: amount })
+    }).then(x => x.json());
+    if (r.ok) {
+      toast('✅ تم الاستثمار — الربح المتوقع: +' + fmt(r.total_return, 2) + ' QUO');
+      loadFunds(); loadMe();
+    } else toast('❌ ' + (r.error || 'خطأ'));
+  } catch(e) { toast('تعذر الاتصال'); }
+}
+
+async function claimFund(id) {
+  try {
+    const r = await fetch(API_BASE + '/api/v4/funds/claim', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ initData: INIT, id: id })
+    }).then(x => x.json());
+    if (r.ok) {
+      toast('✅ استلمت ' + fmt(r.total, 2) + ' QUO');
+      loadFunds(); loadMe();
+    } else toast('❌ ' + (r.error || 'خطأ'));
+  } catch(e) { toast('تعذر الاتصال'); }
+}
+
+async function earlyCloseFund(id) {
+  if (!confirm('⚠️ الإغلاق المبكر: خسارة 30% من الربح\nهل أنت متأكد؟')) return;
+  try {
+    const r = await fetch(API_BASE + '/api/v4/funds/early-close', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ initData: INIT, id: id })
+    }).then(x => x.json());
+    if (r.ok) {
+      toast('💸 استرجعت ' + fmt(r.refund, 2) + ' QUO (خصم 30%)');
+      loadFunds(); loadMe();
+    } else toast('❌ ' + (r.error || 'خطأ'));
+  } catch(e) { toast('تعذر الاتصال'); }
+}
+
+/* ===== ADMIN_UI_V1 ===== */
+async function loadIndicators() {
+  try {
+    const r = await api('/api/v2/indicators?symbol=' + symbol + '&interval=' + tf);
+    if (!r.ok) return;
+    const box = $('indBox');
+    if (!box) return;
+    const rsi = r.rsi || 50;
+    const rsiColor = rsi > 70 ? 'r' : rsi < 30 ? 'g' : 'y';
+    const macdVal = (r.macd && r.macd.macd) || 0;
+    box.innerHTML =
+      '<div class="ind-cell"><div class="l">RSI</div><div class="v ' + rsiColor + '">' + fmt(rsi, 1) + '</div></div>' +
+      '<div class="ind-cell"><div class="l">MA7</div><div class="v y">' + fmt(r.ma7, 2) + '</div></div>' +
+      '<div class="ind-cell"><div class="l">MA25</div><div class="v y">' + fmt(r.ma25, 2) + '</div></div>' +
+      '<div class="ind-cell"><div class="l">MACD</div><div class="v ' + (macdVal > 0 ? 'g' : 'r') + '">' + fmt(macdVal, 4) + '</div></div>';
+  } catch(e) {}
+}
+
+async function loadStats() {
+  try {
+    const r = await api('/api/v2/stats');
+    if (!r.ok) return;
+    const box = $('statsBox');
+    if (!box) return;
+    box.innerHTML =
+      '<div class="acc-row"><span class="k">إجمالي الصفقات</span><span class="v">' + (r.total || 0) + '</span></div>' +
+      '<div class="acc-row"><span class="k">ربح</span><span class="v g">' + (r.wins || 0) + '</span></div>' +
+      '<div class="acc-row"><span class="k">خسارة</span><span class="v r">' + (r.losses || 0) + '</span></div>' +
+      '<div class="acc-row"><span class="k">نسبة الفوز</span><span class="v y">' + (r.win_rate || 0) + '%</span></div>' +
+      '<div class="acc-row"><span class="k">إجمالي الربح</span><span class="v ' + ((r.total_pnl || 0) >= 0 ? 'g' : 'r') + '">' + ((r.total_pnl || 0) >= 0 ? '+' : '') + fmt(r.total_pnl || 0, 2) + '</span></div>' +
+      '<div class="acc-row"><span class="k">أفضل صفقة</span><span class="v g">+' + fmt(r.best_trade || 0, 2) + '</span></div>' +
+      '<div class="acc-row"><span class="k">أسوأ صفقة</span><span class="v r">' + fmt(r.worst_trade || 0, 2) + '</span></div>' +
+      '<div class="acc-row"><span class="k">متوسط الربح</span><span class="v y">' + fmt(r.avg_win || 0, 2) + '</span></div>';
+  } catch(e) {}
+}
+
+async function checkAdmin() {
+  try {
+    const r = await api('/api/admin/check');
+    if (r.ok && r.is_admin) {
+      const el = $('menuAdmin');
+      if (el) el.style.display = 'flex';
+      window.__isAdmin = true;
+    }
+  } catch(e) {}
+}
+
+async function loadAdminUsers() {
+  if (!window.__isAdmin) return;
+  try {
+    const q = ($('adminSearch').value || '').trim().toLowerCase();
+    const r = await api('/api/admin/users');
+    if (!r.ok) return;
+    let users = r.users || [];
+    if (q) users = users.filter(u => String(u.uid).includes(q) || (u.username || '').toLowerCase().includes(q));
+    const box = $('adminUsersBox');
+    if (!users.length) { box.innerHTML = '<div class="empty">لا نتائج</div>'; return; }
+    box.innerHTML = users.slice(0, 50).map(u => {
+      const coins = u.coins || 0;
+      return '<div class="orow">' +
+        '<div class="lft"><span class="asset">' + (u.username ? '@' + u.username : 'مستخدم') + '</span>' +
+        '<span class="sub">ID ' + u.uid + ' · 💎 ' + coins + ' QUO</span></div>' +
+        '<div class="rgt">' +
+        '<button class="btn" style="width:auto;padding:5px 8px;font-size:10px" onclick="adminAdd(' + u.uid + ')">+</button> ' +
+        '<button class="btn" style="width:auto;padding:5px 8px;font-size:10px" onclick="adminDeduct(' + u.uid + ')">-</button>' +
+        '</div></div>';
+    }).join('');
+  } catch(e) {}
+}
+
+async function adminAdd(uid) {
+  const v = prompt('كم QUO تريد أن تضيف؟');
+  if (!v) return;
+  const amount = parseInt(v);
+  if (!amount || amount <= 0) return toast('مبلغ غير صالح');
+  try {
+    const r = await fetch(API_BASE + '/api/admin/add', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ initData: INIT, target: uid, amount: amount })
+    }).then(x => x.json());
+    if (r.ok) { toast('✅ أضفت ' + amount + ' QUO'); loadAdminUsers(); }
+    else toast('❌ ' + (r.error || 'خطأ'));
+  } catch(e) { toast('تعذر الاتصال'); }
+}
+
+async function adminDeduct(uid) {
+  const v = prompt('كم QUO تريد أن تسحب؟');
+  if (!v) return;
+  const amount = parseInt(v);
+  if (!amount || amount <= 0) return toast('مبلغ غير صالح');
+  try {
+    const r = await fetch(API_BASE + '/api/admin/deduct', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ initData: INIT, target: uid, amount: amount })
+    }).then(x => x.json());
+    if (r.ok) { toast('✅ سحبت ' + amount + ' QUO'); loadAdminUsers(); }
+    else toast('❌ ' + (r.error || 'خطأ'));
+  } catch(e) { toast('تعذر الاتصال'); }
+}
+
+async function checkWelcomeGift() {
+  try {
+    const r = await fetch(API_BASE + '/api/welcome-gift', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ initData: INIT })
+    }).then(x => x.json());
+    if (r.ok && r.gifted > 0) {
+      toast('🎁 هدية ترحيبية: +' + r.gifted + ' QUO!');
+      setTimeout(loadMe, 800);
+    }
+  } catch(e) {}
+}
+
 /* ===== Init ===== */
 $('who').textContent = USER.username ? '@' + USER.username : (USER.first_name || '—');
 $('dName').textContent = USER.first_name || 'المستخدم';
 $('dId').textContent = 'ID ' + (USER.id || '—');
 
 initChart();
+checkAdmin();
+checkWelcomeGift();
+loadIndicators();
 loadPrices();
 loadCandles();
 loadMe();
@@ -878,6 +1330,8 @@ loadOpen();
 loadSpot();
 
 setInterval(loadPrices, 4000);
+setInterval(() => { if ($('view-funds').classList.contains('active')) loadFunds(); }, 10000);
+setInterval(loadIndicators, 5000);
 setInterval(loadCandles, 2000);
 setInterval(loadMe, 8000);
 setInterval(loadOpen, 5000);

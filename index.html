@@ -3,161 +3,300 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Alpha Bot — التطبيق</title>
+<title>🪙 QUO Trade</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, "Segoe UI", Tahoma, sans-serif;
-    background: #0f1115; color: #eaeaea; padding: 16px;
-    padding-bottom: 40px;
+  :root{
+    --bg:#0b0e14; --card:#141a23; --card2:#1b2330; --line:#232c3a;
+    --txt:#e8edf5; --muted:#8b97a8; --green:#00e0a4; --red:#ff5c5c;
+    --gold:#ffd166; --blue:#4f8cff;
   }
-  .header { text-align: center; padding: 20px 0; border-bottom: 1px solid #222; }
-  .header h1 { font-size: 22px; margin-bottom: 6px; }
-  .header p { color: #888; font-size: 13px; }
-  .card {
-    background: #1a1e26; border-radius: 14px;
-    padding: 18px; margin: 14px 0;
-    box-shadow: 0 4px 20px rgba(0,0,0,.35);
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;
+    background:var(--bg);color:var(--txt);
+    padding:14px;padding-bottom:50px;
+    -webkit-tap-highlight-color:transparent;
   }
-  .card h2 {
-    font-size: 15px; color: #4f8cff;
-    margin-bottom: 12px;
-    display: flex; align-items: center; gap: 8px;
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .top h1{font-size:18px;display:flex;align-items:center;gap:6px}
+  .user{font-size:12px;color:var(--muted)}
+  .balance-card{
+    background:linear-gradient(135deg,#1b2a1f,#101a14);
+    border:1px solid #24402f;border-radius:16px;
+    padding:18px;margin-bottom:14px;position:relative;overflow:hidden;
   }
-  .row {
-    display: flex; justify-content: space-between;
-    padding: 8px 0; border-bottom: 1px solid #222;
-    font-size: 14px;
+  .balance-card::after{
+    content:"🪙";position:absolute;left:-10px;bottom:-20px;
+    font-size:110px;opacity:.07;transform:rotate(-15deg);
   }
-  .row:last-child { border-bottom: none; }
-  .row span:first-child { color: #999; }
-  .row span:last-child { font-weight: 600; }
-  .badge {
-    display: inline-block; padding: 3px 10px;
-    border-radius: 20px; font-size: 11px; font-weight: 600;
+  .balance-label{font-size:12px;color:#8fd4b0;margin-bottom:4px}
+  .balance-amount{
+    font-size:30px;font-weight:800;color:var(--gold);
+    display:flex;align-items:baseline;gap:6px;
   }
-  .badge.ok { background: #1e4030; color: #4ade80; }
-  .badge.no { background: #402020; color: #f87171; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-  .tool {
-    background: #222831; border-radius: 10px;
-    padding: 12px; text-align: center; font-size: 13px;
-    cursor: pointer; transition: transform .15s;
-    border: 1px solid #2a2f3a;
+  .balance-amount small{font-size:14px;color:#b9a15c;font-weight:600}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+  .stat{background:rgba(0,0,0,.25);border-radius:10px;padding:10px;text-align:center}
+  .stat .l{font-size:10px;color:var(--muted);margin-bottom:4px}
+  .stat .v{font-size:13px;font-weight:700}
+  .green{color:var(--green)} .red{color:var(--red)} .gold{color:var(--gold)}
+  .card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:14px;margin-bottom:14px;
   }
-  .tool:active { transform: scale(0.96); }
-  .tool.locked { opacity: 0.5; }
-  .tool .ico { font-size: 22px; display: block; margin-bottom: 6px; }
-  .btn {
-    width: 100%; padding: 14px; border-radius: 10px;
-    border: none; font-size: 15px; font-weight: 600;
-    cursor: pointer; margin-top: 10px;
+  .card h2{
+    font-size:14px;color:var(--blue);margin-bottom:12px;
+    display:flex;align-items:center;gap:6px;
   }
-  .btn.primary { background: #4f8cff; color: #fff; }
-  .btn.ghost { background: #222831; color: #ccc; }
-  .pricing { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-  .price {
-    background: #222831; border-radius: 10px;
-    padding: 14px; text-align: center;
-    border: 1px solid #2a2f3a;
+  .markets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mkt{
+    background:var(--card2);border:1px solid var(--line);
+    border-radius:10px;padding:10px;
+    display:flex;justify-content:space-between;align-items:center;
+    cursor:pointer;transition:.15s;
   }
-  .price .num { font-size: 20px; font-weight: 700; color: #ffd166; }
-  .price .lbl { font-size: 12px; color: #888; margin-top: 4px; }
+  .mkt:active{transform:scale(.97);border-color:var(--blue)}
+  .mkt .sym{font-weight:700;font-size:13px}
+  .mkt .pr{font-size:12px;color:var(--gold);font-weight:700}
+  .trade-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  select,input{
+    width:100%;padding:12px;border-radius:10px;
+    border:1px solid var(--line);background:var(--card2);
+    color:var(--txt);font-size:14px;outline:none;
+  }
+  select:focus,input:focus{border-color:var(--blue)}
+  .est{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between}
+  .est b{color:var(--gold)}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{
+    padding:13px;border:none;border-radius:10px;
+    font-size:14px;font-weight:700;cursor:pointer;transition:.15s;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.buy{background:var(--green);color:#06241a}
+  .btn.sell{background:var(--red);color:#2a0808}
+  .btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+  .btn.full{width:100%;margin-top:8px}
+  .holdings .hrow,.history .hrow{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;
+  }
+  .holdings .hrow:last-child,.history .hrow:last-child{border-bottom:none}
+  .name{font-weight:700}
+  .sub{font-size:11px;color:var(--muted)}
+  .val{text-align:left;font-weight:700;color:var(--gold)}
+  .empty{text-align:center;color:var(--muted);font-size:12px;padding:14px}
+  .side-buy{color:var(--green);font-weight:700}
+  .side-sell{color:var(--red);font-weight:700}
+  .toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+    background:#1b2330;border:1px solid var(--line);
+    padding:12px 20px;border-radius:10px;font-size:13px;
+    opacity:0;transition:.3s;pointer-events:none;z-index:99;
+    max-width:90%;text-align:center;
+  }
+  .toast.show{opacity:1}
 </style>
 </head>
 <body>
-<div class="header">
-  <h1>😈 Alpha Bot</h1>
-  <p>التطبيق المصغّر — كل أدواتك في مكان واحد</p>
+
+<div class="top">
+  <h1>🪙 QUO Trade</h1>
+  <div class="user" id="userName">—</div>
 </div>
 
-<div class="card">
-  <h2>👤 الملف الشخصي</h2>
-  <div class="row"><span>الآيدي</span><span id="uid">—</span></div>
-  <div class="row"><span>المستخدم</span><span id="uname">—</span></div>
-  <div class="row"><span>النقاط</span><span id="points">—</span></div>
-  <div class="row"><span>الدعوات</span><span id="invites">—</span></div>
-  <div class="row"><span>الاشتراك</span><span id="sub">—</span></div>
-</div>
-
-<div class="card">
-  <h2>🛠️ الأدوات</h2>
-  <div class="grid" id="tools"></div>
-</div>
-
-<div class="card">
-  <h2>💎 الأسعار</h2>
-  <div class="pricing">
-    <div class="price"><div class="num">20</div><div class="lbl">نقطة / يومي</div></div>
-    <div class="price"><div class="num">150</div><div class="lbl">نقطة / شهري</div></div>
-    <div class="price"><div class="num">10⭐</div><div class="lbl">= 500 نقطة</div></div>
-    <div class="price"><div class="num">25⭐</div><div class="lbl">= 1250 نقطة</div></div>
+<div class="balance-card">
+  <div class="balance-label">رصيدك من عملة QUO</div>
+  <div class="balance-amount"><span id="balance">0</span><small>QUO</small></div>
+  <div class="stats">
+    <div class="stat"><div class="l">حقوق الملكية</div><div class="v gold" id="equity">0</div></div>
+    <div class="stat"><div class="l">قيمة المحفظة</div><div class="v" id="holdVal">0</div></div>
+    <div class="stat"><div class="l">أرباح الجلسة</div><div class="v" id="sessionPnl">0</div></div>
   </div>
 </div>
 
-<button class="btn ghost" onclick="loadUser()">🔄 تحديث البيانات</button>
-<script>
-  const tg = window.Telegram.WebApp;
-  tg.ready();
-  tg.expand();
+<div class="card">
+  <h2>📈 الأسعار اللحظية</h2>
+  <div class="markets" id="markets"></div>
+</div>
 
-  const user = tg.initDataUnsafe?.user || {};
-  const uid = user.id || 0;
-  const uname = user.username || "";
+<div class="card">
+  <h2>⚡ تنفيذ صفقة</h2>
+  <div class="trade-row">
+    <select id="assetSel"></select>
+    <input id="qtyInput" type="number" step="any" min="0" placeholder="الكمية">
+  </div>
+  <div class="est">
+    <span>التكلفة التقديرية:</span>
+    <b id="estCost">0 QUO</b>
+  </div>
+  <div class="btn-row">
+    <button class="btn buy" onclick="doTrade('buy')">شراء</button>
+    <button class="btn sell" onclick="doTrade('sell')">بيع</button>
+  </div>
+</div>
 
-  document.getElementById("uid").textContent = uid;
-  document.getElementById("uname").textContent = uname ? "@" + uname : "—";
+<div class="card holdings">
+  <h2>💼 محفظتك</h2>
+  <div id="holdingsBox"><div class="empty">لا توجد أصول</div></div>
+</div>
 
-  const TOOLS = [
-    { id: "dns", name: "DNS", icon: "🌐" },
-    { id: "whois", name: "WHOIS", icon: "📜" },
-    { id: "ip", name: "IP", icon: "📍" },
-    { id: "subdo", name: "نطاقات فرعية", icon: "🔎" },
-    { id: "port", name: "فحص منفذ", icon: "🚪" },
-    { id: "scan", name: "فحص شامل", icon: "🛰️" },
-    { id: "phone", name: "هاتف", icon: "📱" },
-    { id: "email", name: "تسريب بريد", icon: "📧" },
-    { id: "github", name: "GitHub", icon: "🐙" },
-    { id: "headers", name: "ترويسات", icon: "🛡️" },
-    { id: "title", name: "عنوان", icon: "📰" },
-    { id: "hash", name: "هاشات", icon: "🔐" },
-    { id: "b64", name: "Base64", icon: "📦" },
-    { id: "sqli", name: "SQLi", icon: "💉" },
-    { id: "xss", name: "XSS", icon: "⚡" },
-    { id: "cve", name: "CVE", icon: "📚" }
-  ];
+<div class="card history">
+  <h2>🧾 آخر الصفقات</h2>
+  <div id="historyBox"><div class="empty">لا توجد صفقات</div></div>
+</div>
 
-  function renderTools(locked = true) {
-    const box = document.getElementById("tools");
-    box.innerHTML = "";
-    TOOLS.forEach(t => {
-      const div = document.createElement("div");
-      div.className = "tool" + (locked ? " locked" : "");
-      div.innerHTML = `<span class="ico">${t.icon}</span>${t.name}`;
-      div.onclick = () => {
-        tg.sendData(JSON.stringify({ action: "tool", tool: t.id }));
-      };
-      box.appendChild(div);
-    });
+<div class="card">
+  <h2>🔄 الجلسة</h2>
+  <div class="est">
+    <span>بدأت:</span>
+    <b id="sessionStart">—</b>
+  </div>
+  <button class="btn ghost full" onclick="endSession()">إنهاء الجلسة</button>
+</div>
+
+<div class="toast" id="toast"></div><script>
+const tg = window.Telegram.WebApp;
+tg.ready(); tg.expand();
+const INIT = tg.initData || "";
+const USER = tg.initDataUnsafe?.user || {};
+const API = "";
+
+document.getElementById("userName").textContent = USER.username ? "@" + USER.username : (USER.first_name || "—");
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 2500);
+}
+
+async function api(path, opts={}){
+  const url = API + path + (path.includes("?") ? "&" : "?") + "initData=" + encodeURIComponent(INIT);
+  const r = await fetch(url, opts);
+  return await r.json();
+}
+
+let PRICES = {};
+let ASSETS = [];
+
+function fmt(n, d=4){
+  if(n === undefined || n === null) return "0";
+  n = Number(n);
+  if(Math.abs(n) >= 1000) return n.toFixed(2);
+  return n.toFixed(d);
+}
+
+function renderMarkets(){
+  const box = document.getElementById("markets");
+  box.innerHTML = "";
+  ASSETS.forEach(a=>{
+    const div = document.createElement("div");
+    div.className = "mkt";
+    div.innerHTML = `<div class="sym">${a.replace("USDT","")}</div>
+                     <div class="pr">${fmt(PRICES[a] || 0, 2)}</div>`;
+    div.onclick = ()=>{ document.getElementById("assetSel").value = a; updateEst(); };
+    box.appendChild(div);
+  });
+}
+
+function renderAssetSelect(){
+  const sel = document.getElementById("assetSel");
+  sel.innerHTML = ASSETS.map(a=>`<option value="${a}">${a}</option>`).join("");
+  sel.onchange = updateEst;
+}
+
+function updateEst(){
+  const a = document.getElementById("assetSel").value;
+  const q = parseFloat(document.getElementById("qtyInput").value || 0);
+  const p = PRICES[a] || 0;
+  document.getElementById("estCost").textContent = fmt(q * p, 2) + " QUO";
+}
+
+document.getElementById("qtyInput").addEventListener("input", updateEst);
+
+async function loadPrices(){
+  const r = await api("/api/prices");
+  if(r.ok){ PRICES = r.prices; ASSETS = Object.keys(PRICES).sort(); renderMarkets(); renderAssetSelect(); updateEst(); }
+}
+
+async function loadMe(){
+  const r = await api("/api/me");
+  if(!r.ok) return toast("خطأ في المصادقة");
+  document.getElementById("balance").textContent = fmt(r.coins, 2);
+  document.getElementById("equity").textContent = fmt(r.equity, 2);
+  document.getElementById("holdVal").textContent = fmt(r.holdings_value, 2);
+  const pnl = r.session?.pnl || 0;
+  const pnlEl = document.getElementById("sessionPnl");
+  pnlEl.textContent = (pnl >= 0 ? "+" : "") + fmt(pnl, 2);
+  pnlEl.className = "v " + (pnl >= 0 ? "green" : "red");
+  document.getElementById("sessionStart").textContent = (r.session?.start || "—").slice(0, 16);
+
+  const box = document.getElementById("holdingsBox");
+  if(!r.holdings || !r.holdings.length){
+    box.innerHTML = '<div class="empty">لا توجد أصول</div>';
+  } else {
+    box.innerHTML = r.holdings.map(h=>`
+      <div class="hrow">
+        <div>
+          <div class="name">${h.asset.replace("USDT","")}</div>
+          <div class="sub">${fmt(h.qty,4)} @ ${fmt(h.avg,2)}</div>
+        </div>
+        <div class="val">${fmt(h.value,2)} QUO</div>
+      </div>`).join("");
   }
+}
 
-  function loadUser() {
-    tg.sendData(JSON.stringify({ action: "profile", uid }));
-    tg.MainButton.setText("جاري التحديث...");
-    tg.MainButton.show();
-    setTimeout(() => {
-      tg.MainButton.hide();
-      document.getElementById("points").textContent = "—";
-      document.getElementById("invites").textContent = "—";
-      document.getElementById("sub").innerHTML = '<span class="badge no">غير متصل</span>';
-    }, 1500);
+async function loadHistory(){
+  const r = await api("/api/history");
+  if(!r.ok) return;
+  const box = document.getElementById("historyBox");
+  if(!r.trades || !r.trades.length){
+    box.innerHTML = '<div class="empty">لا توجد صفقات</div>'; return;
   }
+  box.innerHTML = r.trades.map(t=>`
+    <div class="hrow">
+      <div>
+        <span class="${t.side==='buy'?'side-buy':'side-sell'}">${t.side==='buy'?'شراء':'بيع'}</span>
+        ${t.asset.replace("USDT","")}
+        <div class="sub">${fmt(t.qty,4)} @ ${fmt(t.price,2)}</div>
+      </div>
+      <div class="sub">${(t.ts||"").slice(11,16)}${t.pnl?` · ${fmt(t.pnl,2)}`:""}</div>
+    </div>`).join("");
+}
 
-  renderTools(true);
-  document.getElementById("points").textContent = "اضغط تحديث";
-  document.getElementById("invites").textContent = "—";
-  document.getElementById("sub").innerHTML = '<span class="badge no">—</span>';
+async function doTrade(side){
+  const asset = document.getElementById("assetSel").value;
+  const qty = parseFloat(document.getElementById("qtyInput").value || 0);
+  if(!qty || qty <= 0) return toast("أدخل كمية صحيحة");
+  const r = await api("/api/trade", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ initData: INIT, asset, side, qty })
+  });
+  if(!r.ok) return toast("❌ " + (r.error || "خطأ"));
+  toast(side === "buy" ? `✅ اشتريت ${fmt(qty,4)} ${asset.replace("USDT","")}` : `✅ بعت ${fmt(qty,4)} بربح ${fmt(r.pnl,2)}`);
+  document.getElementById("qtyInput").value = "";
+  updateEst(); loadMe(); loadHistory();
+}
+
+async function endSession(){
+  const r = await api("/api/session/end", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ initData: INIT })
+  });
+  if(r.ok){ toast("✅ أُغلقت الجلسة"); loadMe(); }
+}
+
+async function boot(){
+  await loadPrices();
+  await loadMe();
+  await loadHistory();
+  setInterval(loadPrices, 5000);
+  setInterval(loadMe, 8000);
+}
+boot();
 </script>
 </body>
 </html>

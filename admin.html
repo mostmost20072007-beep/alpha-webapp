@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QUO Admin Panel</title>
+<style>
+:root{--bg:#070a0f;--card:#111821;--card2:#18212d;--line:#212c3b;--txt:#e9eff8;--muted:#6b7a91;--green:#00e39d;--red:#ff4d5e;--gold:#ffc94d;--blue:#3d8bfd;--purple:#8b5cf6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,Tahoma,sans-serif;background:radial-gradient(ellipse at top,#111a26,#070a0f 65%);color:var(--txt);padding:10px;min-height:100vh}
+.hide{display:none!important}
+#login{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:90vh;gap:14px}
+#login h1{font-size:22px;color:var(--gold)}
+#login input{width:100%;max-width:340px;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--txt);font-size:15px;text-align:center;outline:none}
+#login input:focus{border-color:var(--blue)}
+#login button{width:100%;max-width:340px;padding:14px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+#loginMsg{color:var(--red);font-size:12px;min-height:20px}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.hdr h1{font-size:16px;color:var(--gold)}
+.hdr button{background:rgba(255,77,94,.15);color:var(--red);border:1px solid rgba(255,77,94,.3);border-radius:8px;padding:6px 12px;font-size:11px;font-weight:800;cursor:pointer}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:12px}
+nav button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 4px;font-size:10px;font-weight:800;color:var(--txt);cursor:pointer}
+nav button.active{background:linear-gradient(135deg,var(--blue),var(--purple));border-color:transparent;color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.card h2{font-size:12px;color:var(--blue);margin-bottom:10px;font-weight:800}
+.u-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px;gap:6px}
+.u-row:last-child{border-bottom:none}
+.u-info{flex:1;min-width:0}
+.u-name{font-weight:800;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.u-meta{font-size:10px;color:var(--muted);margin-top:2px}
+.u-actions{display:flex;gap:4px;flex-shrink:0}
+.u-actions button{border:none;border-radius:6px;padding:5px 8px;font-size:10px;font-weight:800;cursor:pointer;min-width:32px}
+.b-add{background:var(--green);color:#03261b}
+.b-sub{background:var(--red);color:#2a0407}
+.b-set{background:var(--blue);color:#fff}
+.b-ban{background:rgba(255,77,94,.2);color:var(--red);border:1px solid rgba(255,77,94,.4)!important}
+.b-unban{background:rgba(0,227,157,.2);color:var(--green);border:1px solid rgba(0,227,157,.4)!important}
+.banned-tag{background:rgba(255,77,94,.15);color:var(--red);font-size:9px;padding:1px 5px;border-radius:8px;font-weight:700}
+.inp{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:13px;outline:none;margin-bottom:6px}
+.inp:focus{border-color:var(--blue)}
+.btn{width:100%;padding:10px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+.btn.green{background:linear-gradient(135deg,#00e39d,#00a86f)}
+.btn.red{background:linear-gradient(135deg,#ff4d5e,#d62f41)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.p-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px;gap:6px}
+.p-row:last-child{border-bottom:none}
+.p-asset{font-weight:800;width:70px}
+.p-price{color:var(--gold);flex:1;font-size:12px}
+.p-ov{color:var(--red);font-size:10px}
+.p-input{width:80px;padding:4px;border-radius:6px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:11px;text-align:center;outline:none}
+.p-input:focus{border-color:var(--blue)}
+.f-card{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:6px;font-size:12px}
+.f-card .f-name{font-weight:800;font-size:13px;margin-bottom:4px}
+.f-card .f-info{font-size:10px;color:var(--muted);margin-bottom:4px}
+.f-card button{background:rgba(255,77,94,.15);color:var(--red);border:1px solid rgba(255,77,94,.3);border-radius:6px;padding:4px 8px;font-size:10px;font-weight:800;cursor:pointer}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(70px);background:#1a2230;border:1px solid var(--line);padding:10px 16px;border-radius:10px;font-size:12px;font-weight:700;transition:.3s;pointer-events:none;z-index:999;max-width:90%;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st-cell{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.st-cell .l{font-size:10px;color:var(--muted)}
+.st-cell .v{font-size:20px;font-weight:900;color:var(--gold);margin-top:4px}
+.empty{text-align:center;color:var(--muted);font-size:11px;padding:16px}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h1>🔐 لوحة تحكم QUO</h1>
+  <input type="password" id="pwd" placeholder="كلمة المرور" autofocus>
+  <button onclick="doLogin()">دخول</button>
+  <div id="loginMsg"></div>
+</div>
+
+<div id="admin" class="hide">
+  <div class="hdr">
+    <h1>👑 QUO Admin</h1>
+    <button onclick="doLogout()">🚪 خروج</button>
+  </div>
+  <nav>
+    <button data-tab="users" onclick="showTab('users')">👥 المستخدمون</button>
+    <button data-tab="prices" onclick="showTab('prices')">📈 الأسعار</button>
+    <button data-tab="funds" onclick="showTab('funds')">📦 الصناديق</button>
+    <button data-tab="broadcast" onclick="showTab('broadcast')">📢 إشعار</button>
+    <button data-tab="stats" onclick="showTab('stats')">📊 إحصائيات</button>
+  </nav>
+  <div id="tab-users" class="tab">
+    <div class="card"><h2>بحث</h2><input class="inp" id="userSearch" placeholder="آيدي أو مستخدم" oninput="loadUsers()"></div>
+    <div class="card"><h2>المستخدمون</h2><div id="usersBox"><div class="empty">جارٍ التحميل...</div></div></div>
+  </div>
+  <div id="tab-prices" class="tab hide">
+    <div class="card"><h2>الأسعار الحالية</h2><div id="pricesBox"><div class="empty">جارٍ التحميل...</div></div><br><button class="btn red" onclick="clearAllPrices()">مسح كل التجاوزات</button></div>
+  </div>
+  <div id="tab-funds" class="tab hide">
+    <div class="card">
+      <h2>إنشاء صندوق جديد</h2>
+      <input class="inp" id="fKey" placeholder="المفتاح (مثل: gold)">
+      <input class="inp" id="fName" placeholder="اسم الصندوق">
+      <div class="row3">
+        <input class="inp" id="fDaily" type="number" placeholder="% يومي" value="10">
+        <input class="inp" id="fDays" type="number" placeholder="الأيام" value="7">
+        <input class="inp" id="fRisk" placeholder="المخاطر" value="متوسط">
+      </div>
+      <div class="row2">
+        <input class="inp" id="fMin" type="number" placeholder="الحد الأدنى" value="100">
+        <input class="inp" id="fMax" type="number" placeholder="الحد الأقصى" value="100000">
+      </div>
+      <button class="btn green" onclick="createFund()">إنشاء</button>
+    </div>
+    <div class="card"><h2>الصناديق الحالية</h2><div id="fundsBox"><div class="empty">جارٍ التحميل...</div></div></div>
+  </div>
+  <div id="tab-broadcast" class="tab hide">
+    <div class="card">
+      <h2>إرسال إشعار للجميع</h2>
+      <textarea class="inp" id="bText" rows="4" placeholder="الرسالة..." style="resize:vertical;min-height:80px"></textarea>
+      <button class="btn" onclick="sendBroadcast()">📢 إرسال</button>
+    </div>
+  </div>
+  <div id="tab-stats" class="tab hide">
+    <div class="card"><h2>إحصائيات عامة</h2><div id="statsBox"><div class="empty">جارٍ التحميل...</div></div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let TOKEN = localStorage.getItem('quo_admin_token') || '';
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2500)}
+
+async function api(path, opts={}){
+  opts.headers = opts.headers || {};
+  if (TOKEN) opts.headers['X-Admin-Token'] = TOKEN;
+  if (opts.body && !opts.headers['Content-Type']) opts.headers['Content-Type'] = 'application/json';
+  try {
+    const r = await fetch(path, opts);
+    const j = await r.json().catch(()=>({}));
+    if (r.status === 401) { toast('انتهت الجلسة'); doLogout(); }
+    return j;
+  } catch(e) { return {ok:false,error:'network'}; }
+}
+
+async function doLogin(){
+  const pwd = $('pwd').value;
+  $('loginMsg').textContent = '';
+  try {
+    const r = await fetch('/api/panel/login', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pwd})});
+    const j = await r.json();
+    if (j.ok) {
+      TOKEN = j.token;
+      localStorage.setItem('quo_admin_token', TOKEN);
+      $('login').classList.add('hide');
+      $('admin').classList.remove('hide');
+      showTab('users');
+    } else {
+      $('loginMsg').textContent = j.error || 'خطأ';
+    }
+  } catch(e) { $('loginMsg').textContent = 'تعذر الاتصال'; }
+}
+
+async function doLogout(){
+  try { await api('/api/panel/logout', {method:'POST'}); } catch(e){}
+  TOKEN = '';
+  localStorage.removeItem('quo_admin_token');
+  $('admin').classList.add('hide');
+  $('login').classList.remove('hide');
+}
+
+async function verifySession(){
+  if (!TOKEN) return;
+  const r = await api('/api/panel/verify');
+  if (r.ok) {
+    $('login').classList.add('hide');
+    $('admin').classList.remove('hide');
+    showTab('users');
+  }
+}
+
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.add('hide'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  $('tab-'+name).classList.remove('hide');
+  document.querySelector(`nav button[data-tab="${name}"]`).classList.add('active');
+  if (name==='users') loadUsers();
+  if (name==='prices') loadPrices();
+  if (name==='funds') loadFunds();
+  if (name==='stats') loadStats();
+}
+
+async function loadUsers(){
+  const q = $('userSearch').value.trim();
+  const r = await api('/api/panel/users' + (q ? '?q='+encodeURIComponent(q) : ''));
+  if (!r.ok) return;
+  const box = $('usersBox');
+  if (!r.users.length) { box.innerHTML = '<div class="empty">لا نتائج</div>'; return; }
+  box.innerHTML = r.users.map(u => {
+    const banned = u.banned ? '<span class="banned-tag">محظور</span>' : '';
+    return `<div class="u-row">
+      <div class="u-info">
+        <div class="u-name">${u.username ? '@'+u.username : 'مستخدم'} ${banned}</div>
+        <div class="u-meta">ID: ${u.uid} · 💎 ${u.coins || 0} QUO</div>
+      </div>
+      <div class="u-actions">
+        <button class="b-add" onclick="userAction('add',${u.uid})">+</button>
+        <button class="b-sub" onclick="userAction('deduct',${u.uid})">−</button>
+        <button class="b-set" onclick="userAction('set',${u.uid})">=</button>
+        ${u.banned ? `<button class="b-unban" onclick="userAction('unban',${u.uid})">رفع</button>` : `<button class="b-ban" onclick="userAction('ban',${u.uid})">حظر</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function userAction(action, uid){
+  if (action==='ban' || action==='unban'){
+    if (!confirm(action==='ban'?'حظر المستخدم؟':'رفع الحظر؟')) return;
+    const r = await api('/api/panel/user/action', {method:'POST',body:JSON.stringify({action,target:uid})});
+    if (r.ok) { toast('✅ تم'); loadUsers(); } else toast('❌ '+(r.error||''));
+    return;
+  }
+  const v = prompt(action==='add'?'كم QUO تضيف؟':action==='deduct'?'كم QUO تسحب؟':'كم رصيد جديد؟');
+  if (!v) return;
+  const amount = parseFloat(v);
+  if (isNaN(amount) || amount < 0) return toast('قيمة غير صالحة');
+  const r = await api('/api/panel/user/action', {method:'POST',body:JSON.stringify({action,target:uid,amount})});
+  if (r.ok) { toast('✅ تم — الرصيد: '+r.new_balance); loadUsers(); } else toast('❌ '+(r.error||''));
+}
+
+async function loadPrices(){
+  const r = await api('/api/panel/prices');
+  if (!r.ok) return;
+  const box = $('pricesBox');
+  box.innerHTML = r.assets.map(a => {
+    const cur = r.prices[a] || 0;
+    const ov = r.overrides[a];
+    return `<div class="p-row">
+      <span class="p-asset">${a.replace('USDT','')}</span>
+      <span class="p-price">${cur.toFixed(cur>100?2:6)} ${ov?'<span class="p-ov">📌 تجاوز</span>':''}</span>
+      <input class="p-input" id="p_${a}" type="number" step="any" placeholder="تجاوز" value="${ov||''}">
+      <button class="b-set" onclick="setPrice('${a}')" style="padding:5px 8px;font-size:10px">تعيين</button>
+      ${ov?`<button class="b-ban" onclick="clearPrice('${a}')" style="padding:5px 8px;font-size:10px">إلغاء</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+async function setPrice(asset){
+  const val = $('p_'+asset).value;
+  if (!val) return toast('أدخل السعر');
+  const price = parseFloat(val);
+  if (isNaN(price) || price <= 0) return toast('سعر غير صالح');
+  const r = await api('/api/panel/price/override', {method:'POST',body:JSON.stringify({asset,price})});
+  if (r.ok) { toast('✅ تم التجاوز'); loadPrices(); } else toast('❌ '+(r.error||''));
+}
+
+async function clearPrice(asset){
+  const r = await api('/api/panel/price/clear', {method:'POST',body:JSON.stringify({asset})});
+  if (r.ok) { toast('✅'); loadPrices(); } else toast('❌');
+}
+
+async function clearAllPrices(){
+  if (!confirm('مسح كل تجاوزات الأسعار؟')) return;
+  const r = await api('/api/panel/price/clear', {method:'POST',body:JSON.stringify({asset:'ALL'})});
+  if (r.ok) { toast('✅'); loadPrices(); } else toast('❌');
+}
+
+async function loadFunds(){
+  const r = await api('/api/panel/funds');
+  if (!r.ok) return;
+  const box = $('fundsBox');
+  const entries = Object.entries(r.funds || {});
+  if (!entries.length) { box.innerHTML = '<div class="empty">لا صناديق</div>'; return; }
+  box.innerHTML = entries.map(([k,f]) => `
+    <div class="f-card">
+      <div class="f-name">${f.name} <span style="font-size:10px;color:var(--muted)">(${k})</span></div>
+      <div class="f-info">${f.daily}% يومي · ${f.days} يوم · حد: ${f.min}-${f.max} · مخاطر: ${f.risk}</div>
+      <button onclick="deleteFund('${k}')">حذف</button>
+    </div>
+  `).join('');
+}
+
+async function createFund(){
+  const data = {
+    key: $('fKey').value.trim().toLowerCase(),
+    name: $('fName').value.trim(),
+    daily: parseFloat($('fDaily').value),
+    days: parseInt($('fDays').value),
+    min: parseFloat($('fMin').value),
+    max: parseFloat($('fMax').value),
+    risk: $('fRisk').value.trim() || 'متوسط'
+  };
+  if (!data.key || !data.name) return toast('المفتاح والاسم مطلوبان');
+  const r = await api('/api/panel/fund/create', {method:'POST',body:JSON.stringify(data)});
+  if (r.ok) { toast('✅ تم الإنشاء'); loadFunds(); $('fKey').value=''; $('fName').value=''; }
+  else toast('❌ '+(r.error||''));
+}
+
+async function deleteFund(key){
+  if (!confirm('حذف الصندوق؟')) return;
+  const r = await api('/api/panel/fund/delete', {method:'POST',body:JSON.stringify({key})});
+  if (r.ok) { toast('✅'); loadFunds(); } else toast('❌');
+}
+
+async function sendBroadcast(){
+  const text = $('bText').value.trim();
+  if (!text) return toast('اكتب الرسالة');
+  if (!confirm('إرسال لكل المستخدمين؟')) return;
+  const r = await api('/api/panel/broadcast', {method:'POST',body:JSON.stringify({text})});
+  if (r.ok) { toast(`✅ أُرسل ${r.sent}/${r.total}`); $('bText').value=''; }
+  else toast('❌ '+(r.error||''));
+}
+
+async function loadStats(){
+  const r = await api('/api/panel/stats');
+  if (!r.ok) return;
+  $('statsBox').innerHTML = `<div class="st-grid">
+    <div class="st-cell"><div class="l">المستخدمون</div><div class="v">${r.users}</div></div>
+    <div class="st-cell"><div class="l">مجموع QUO</div><div class="v">${Math.round(r.total_coins)}</div></div>
+    <div class="st-cell"><div class="l">صناديق نشطة</div><div class="v">${r.active_funds}</div></div>
+    <div class="st-cell"><div class="l">صفقات</div><div class="v">${r.total_trades}</div></div>
+  </div>`;
+}
+
+$('pwd').addEventListener('keypress', e => { if (e.key==='Enter') doLogin(); });
+verifySession();
+</script>
+</body>
+</html>

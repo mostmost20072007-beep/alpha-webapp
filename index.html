@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Alpha Bot — التطبيق</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Tahoma, sans-serif;
+    background: #0f1115; color: #eaeaea; padding: 16px;
+    padding-bottom: 40px;
+  }
+  .header { text-align: center; padding: 20px 0; border-bottom: 1px solid #222; }
+  .header h1 { font-size: 22px; margin-bottom: 6px; }
+  .header p { color: #888; font-size: 13px; }
+  .card {
+    background: #1a1e26; border-radius: 14px;
+    padding: 18px; margin: 14px 0;
+    box-shadow: 0 4px 20px rgba(0,0,0,.35);
+  }
+  .card h2 {
+    font-size: 15px; color: #4f8cff;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .row {
+    display: flex; justify-content: space-between;
+    padding: 8px 0; border-bottom: 1px solid #222;
+    font-size: 14px;
+  }
+  .row:last-child { border-bottom: none; }
+  .row span:first-child { color: #999; }
+  .row span:last-child { font-weight: 600; }
+  .badge {
+    display: inline-block; padding: 3px 10px;
+    border-radius: 20px; font-size: 11px; font-weight: 600;
+  }
+  .badge.ok { background: #1e4030; color: #4ade80; }
+  .badge.no { background: #402020; color: #f87171; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .tool {
+    background: #222831; border-radius: 10px;
+    padding: 12px; text-align: center; font-size: 13px;
+    cursor: pointer; transition: transform .15s;
+    border: 1px solid #2a2f3a;
+  }
+  .tool:active { transform: scale(0.96); }
+  .tool.locked { opacity: 0.5; }
+  .tool .ico { font-size: 22px; display: block; margin-bottom: 6px; }
+  .btn {
+    width: 100%; padding: 14px; border-radius: 10px;
+    border: none; font-size: 15px; font-weight: 600;
+    cursor: pointer; margin-top: 10px;
+  }
+  .btn.primary { background: #4f8cff; color: #fff; }
+  .btn.ghost { background: #222831; color: #ccc; }
+  .pricing { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .price {
+    background: #222831; border-radius: 10px;
+    padding: 14px; text-align: center;
+    border: 1px solid #2a2f3a;
+  }
+  .price .num { font-size: 20px; font-weight: 700; color: #ffd166; }
+  .price .lbl { font-size: 12px; color: #888; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>😈 Alpha Bot</h1>
+  <p>التطبيق المصغّر — كل أدواتك في مكان واحد</p>
+</div>
+
+<div class="card">
+  <h2>👤 الملف الشخصي</h2>
+  <div class="row"><span>الآيدي</span><span id="uid">—</span></div>
+  <div class="row"><span>المستخدم</span><span id="uname">—</span></div>
+  <div class="row"><span>النقاط</span><span id="points">—</span></div>
+  <div class="row"><span>الدعوات</span><span id="invites">—</span></div>
+  <div class="row"><span>الاشتراك</span><span id="sub">—</span></div>
+</div>
+
+<div class="card">
+  <h2>🛠️ الأدوات</h2>
+  <div class="grid" id="tools"></div>
+</div>
+
+<div class="card">
+  <h2>💎 الأسعار</h2>
+  <div class="pricing">
+    <div class="price"><div class="num">20</div><div class="lbl">نقطة / يومي</div></div>
+    <div class="price"><div class="num">150</div><div class="lbl">نقطة / شهري</div></div>
+    <div class="price"><div class="num">10⭐</div><div class="lbl">= 500 نقطة</div></div>
+    <div class="price"><div class="num">25⭐</div><div class="lbl">= 1250 نقطة</div></div>
+  </div>
+</div>
+
+<button class="btn ghost" onclick="loadUser()">🔄 تحديث البيانات</button>
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+
+  const user = tg.initDataUnsafe?.user || {};
+  const uid = user.id || 0;
+  const uname = user.username || "";
+
+  document.getElementById("uid").textContent = uid;
+  document.getElementById("uname").textContent = uname ? "@" + uname : "—";
+
+  const TOOLS = [
+    { id: "dns", name: "DNS", icon: "🌐" },
+    { id: "whois", name: "WHOIS", icon: "📜" },
+    { id: "ip", name: "IP", icon: "📍" },
+    { id: "subdo", name: "نطاقات فرعية", icon: "🔎" },
+    { id: "port", name: "فحص منفذ", icon: "🚪" },
+    { id: "scan", name: "فحص شامل", icon: "🛰️" },
+    { id: "phone", name: "هاتف", icon: "📱" },
+    { id: "email", name: "تسريب بريد", icon: "📧" },
+    { id: "github", name: "GitHub", icon: "🐙" },
+    { id: "headers", name: "ترويسات", icon: "🛡️" },
+    { id: "title", name: "عنوان", icon: "📰" },
+    { id: "hash", name: "هاشات", icon: "🔐" },
+    { id: "b64", name: "Base64", icon: "📦" },
+    { id: "sqli", name: "SQLi", icon: "💉" },
+    { id: "xss", name: "XSS", icon: "⚡" },
+    { id: "cve", name: "CVE", icon: "📚" }
+  ];
+
+  function renderTools(locked = true) {
+    const box = document.getElementById("tools");
+    box.innerHTML = "";
+    TOOLS.forEach(t => {
+      const div = document.createElement("div");
+      div.className = "tool" + (locked ? " locked" : "");
+      div.innerHTML = `<span class="ico">${t.icon}</span>${t.name}`;
+      div.onclick = () => {
+        tg.sendData(JSON.stringify({ action: "tool", tool: t.id }));
+      };
+      box.appendChild(div);
+    });
+  }
+
+  function loadUser() {
+    tg.sendData(JSON.stringify({ action: "profile", uid }));
+    tg.MainButton.setText("جاري التحديث...");
+    tg.MainButton.show();
+    setTimeout(() => {
+      tg.MainButton.hide();
+      document.getElementById("points").textContent = "—";
+      document.getElementById("invites").textContent = "—";
+      document.getElementById("sub").innerHTML = '<span class="badge no">غير متصل</span>';
+    }, 1500);
+  }
+
+  renderTools(true);
+  document.getElementById("points").textContent = "اضغط تحديث";
+  document.getElementById("invites").textContent = "—";
+  document.getElementById("sub").innerHTML = '<span class="badge no">—</span>';
+</script>
+</body>
+</html>
+

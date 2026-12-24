@@ -2,302 +2,886 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>🪙 QUO Trade</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>QUO Trade</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <style>
-  :root{
-    --bg:#0b0e14; --card:#141a23; --card2:#1b2330; --line:#232c3a;
-    --txt:#e8edf5; --muted:#8b97a8; --green:#00e0a4; --red:#ff5c5c;
-    --gold:#ffd166; --blue:#4f8cff;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;
-    background:var(--bg);color:var(--txt);
-    padding:14px;padding-bottom:50px;
-    -webkit-tap-highlight-color:transparent;
-  }
-  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-  .top h1{font-size:18px;display:flex;align-items:center;gap:6px}
-  .user{font-size:12px;color:var(--muted)}
-  .balance-card{
-    background:linear-gradient(135deg,#1b2a1f,#101a14);
-    border:1px solid #24402f;border-radius:16px;
-    padding:18px;margin-bottom:14px;position:relative;overflow:hidden;
-  }
-  .balance-card::after{
-    content:"🪙";position:absolute;left:-10px;bottom:-20px;
-    font-size:110px;opacity:.07;transform:rotate(-15deg);
-  }
-  .balance-label{font-size:12px;color:#8fd4b0;margin-bottom:4px}
-  .balance-amount{
-    font-size:30px;font-weight:800;color:var(--gold);
-    display:flex;align-items:baseline;gap:6px;
-  }
-  .balance-amount small{font-size:14px;color:#b9a15c;font-weight:600}
-  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
-  .stat{background:rgba(0,0,0,.25);border-radius:10px;padding:10px;text-align:center}
-  .stat .l{font-size:10px;color:var(--muted);margin-bottom:4px}
-  .stat .v{font-size:13px;font-weight:700}
-  .green{color:var(--green)} .red{color:var(--red)} .gold{color:var(--gold)}
-  .card{
-    background:var(--card);border:1px solid var(--line);
-    border-radius:14px;padding:14px;margin-bottom:14px;
-  }
-  .card h2{
-    font-size:14px;color:var(--blue);margin-bottom:12px;
-    display:flex;align-items:center;gap:6px;
-  }
-  .markets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .mkt{
-    background:var(--card2);border:1px solid var(--line);
-    border-radius:10px;padding:10px;
-    display:flex;justify-content:space-between;align-items:center;
-    cursor:pointer;transition:.15s;
-  }
-  .mkt:active{transform:scale(.97);border-color:var(--blue)}
-  .mkt .sym{font-weight:700;font-size:13px}
-  .mkt .pr{font-size:12px;color:var(--gold);font-weight:700}
-  .trade-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-  select,input{
-    width:100%;padding:12px;border-radius:10px;
-    border:1px solid var(--line);background:var(--card2);
-    color:var(--txt);font-size:14px;outline:none;
-  }
-  select:focus,input:focus{border-color:var(--blue)}
-  .est{font-size:12px;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between}
-  .est b{color:var(--gold)}
-  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .btn{
-    padding:13px;border:none;border-radius:10px;
-    font-size:14px;font-weight:700;cursor:pointer;transition:.15s;
-  }
-  .btn:active{transform:scale(.97)}
-  .btn.buy{background:var(--green);color:#06241a}
-  .btn.sell{background:var(--red);color:#2a0808}
-  .btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
-  .btn.full{width:100%;margin-top:8px}
-  .holdings .hrow,.history .hrow{
-    display:flex;justify-content:space-between;align-items:center;
-    padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;
-  }
-  .holdings .hrow:last-child,.history .hrow:last-child{border-bottom:none}
-  .name{font-weight:700}
-  .sub{font-size:11px;color:var(--muted)}
-  .val{text-align:left;font-weight:700;color:var(--gold)}
-  .empty{text-align:center;color:var(--muted);font-size:12px;padding:14px}
-  .side-buy{color:var(--green);font-weight:700}
-  .side-sell{color:var(--red);font-weight:700}
-  .toast{
-    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
-    background:#1b2330;border:1px solid var(--line);
-    padding:12px 20px;border-radius:10px;font-size:13px;
-    opacity:0;transition:.3s;pointer-events:none;z-index:99;
-    max-width:90%;text-align:center;
-  }
-  .toast.show{opacity:1}
+:root{
+  --bg:#070a0f;--card:#111821;--card2:#18212d;--line:#212c3b;
+  --txt:#e9eff8;--muted:#6b7a91;--green:#00e39d;--red:#ff4d5e;
+  --gold:#ffc94d;--blue:#3d8bfd;--purple:#8b5cf6;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  font-family:-apple-system,"SF Pro Display","Segoe UI",Tahoma,sans-serif;
+  background:radial-gradient(ellipse at top,#101a26,#070a0f 65%);
+  color:var(--txt);padding:8px 10px 80px;
+  -webkit-tap-highlight-color:transparent;overflow-x:hidden;
+}
+
+/* ==== Header ==== */
+.header{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  height:44px;margin-bottom:10px;
+}
+.logo{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:900;
+  background:linear-gradient(90deg,#ffc94d,#ff8a3d);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text}
+.logo .coin{font-size:16px;-webkit-text-fill-color:initial}
+.who{position:absolute;right:0;top:50%;transform:translateY(-50%);
+  font-size:10px;color:var(--muted);background:var(--card);
+  border:1px solid var(--line);border-radius:20px;padding:3px 8px}
+.burger{
+  position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:34px;height:34px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;cursor:pointer
+}
+.burger span{display:block;width:16px;height:2px;border-radius:2px;background:var(--txt)}
+.burger:active{transform:translateY(-50%) scale(.94)}
+
+/* ==== Drawer ==== */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;
+  pointer-events:none;transition:.25s;z-index:40}
+body.drawer-open .overlay{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;left:0;bottom:0;width:76%;max-width:290px;
+  background:linear-gradient(180deg,#0f1620,#0a0f16);
+  border-left:1px solid var(--line);z-index:50;
+  transform:translateX(-105%);transition:transform .28s cubic-bezier(.3,.9,.3,1);
+  padding:14px 10px;overflow-y:auto
+}
+body.drawer-open .drawer{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;gap:8px;padding:4px 6px 12px;
+  border-bottom:1px solid var(--line);margin-bottom:10px}
+.drawer-head .av{width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  display:flex;align-items:center;justify-content:center;font-size:15px}
+.drawer-head .nm{font-size:12px;font-weight:800}
+.drawer-head .sub{font-size:10px;color:var(--muted)}
+.menu-item{
+  display:flex;align-items:center;gap:10px;padding:10px 10px;
+  border-radius:10px;font-size:12px;font-weight:700;color:var(--txt);
+  cursor:pointer;margin-bottom:4px;border:1px solid transparent
+}
+.menu-item .ic{width:26px;height:26px;border-radius:8px;background:var(--card2);
+  display:flex;align-items:center;justify-content:center;font-size:13px}
+.menu-item:active{background:var(--card2)}
+.menu-item.active{background:linear-gradient(135deg,rgba(61,139,253,.18),rgba(139,92,246,.14));
+  border-color:rgba(61,139,253,.35)}
+.menu-sep{font-size:9px;color:var(--muted);padding:10px 10px 4px;letter-spacing:1px}
+
+/* ==== Views ==== */
+.view{display:none}
+.view.active{display:block}
+
+/* ==== Cards ==== */
+.card{background:linear-gradient(180deg,var(--card),#0b1119);
+  border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:9px}
+.card-h{font-size:11px;color:var(--blue);font-weight:800;
+  display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.card-h .dot{width:6px;height:6px;border-radius:50%;background:var(--blue);
+  box-shadow:0 0 8px var(--blue)}
+
+/* ==== Balance ==== */
+.balance{background:linear-gradient(135deg,#0f2d21,#081410);
+  border:1px solid #1e4534;border-radius:14px;padding:12px;margin-bottom:9px;
+  position:relative;overflow:hidden}
+.balance::after{content:"🪙";position:absolute;left:-14px;bottom:-26px;
+  font-size:96px;opacity:.05;transform:rotate(-18deg)}
+.b-label{font-size:9px;color:#6fd9a8;font-weight:700;display:flex;align-items:center;gap:5px}
+.b-label::before{content:"";width:5px;height:5px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 7px var(--green);animation:pulse 1.5s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.b-val{font-size:25px;font-weight:900;color:var(--gold);display:flex;
+  align-items:baseline;gap:4px;letter-spacing:-.5px;margin-top:2px}
+.b-val small{font-size:10px;color:#b79b4e;font-weight:700}
+.b-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:9px;position:relative;z-index:1}
+.b-cell{background:rgba(0,0,0,.3);border-radius:8px;padding:6px;text-align:center;
+  border:1px solid rgba(255,255,255,.04)}
+.b-cell .l{font-size:8px;color:var(--muted)}
+.b-cell .v{font-size:11px;font-weight:800;margin-top:1px}
+.g{color:var(--green)}.r{color:var(--red)}.y{color:var(--gold)}
+
+/* ==== Symbols ==== */
+.symbols{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
+.symbols::-webkit-scrollbar{display:none}
+.sym{flex:0 0 auto;background:var(--card2);border:1px solid var(--line);
+  border-radius:9px;padding:5px 9px;font-size:10px;font-weight:800;
+  cursor:pointer;display:flex;flex-direction:column;gap:1px;min-width:58px}
+.sym .pr{font-size:8px;color:var(--muted);font-weight:600}
+.sym.active{background:linear-gradient(135deg,var(--blue),var(--purple));
+  border-color:transparent;color:#fff}
+.sym.active .pr{color:rgba(255,255,255,.7)}
+
+/* ==== Chart ==== */
+.chart-wrap{position:relative;background:#0a0f16;border-radius:10px;
+  overflow:hidden;border:1px solid var(--line);margin-bottom:6px}
+#chart{width:100%;height:190px;display:block}
+.price-overlay{position:absolute;top:7px;right:8px;z-index:5;
+  background:rgba(7,10,15,.85);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,201,77,.2);border-radius:7px;padding:3px 8px;
+  font-size:13px;font-weight:900;color:var(--gold);display:flex;gap:6px;align-items:baseline}
+.price-overlay .chg{font-size:9px;font-weight:700}
+.chg-up{color:var(--green)}.chg-dn{color:var(--red)}
+.live-dot{position:absolute;top:9px;left:9px;z-index:5;font-size:8px;color:var(--muted);
+  display:flex;align-items:center;gap:4px}
+.live-dot::before{content:"";width:5px;height:5px;border-radius:50%;
+  background:var(--green);animation:pulse 1.2s infinite}
+
+/* ==== Timeframes ==== */
+.tf{display:flex;gap:4px}
+.tf button{flex:1;background:var(--card2);border:1px solid var(--line);
+  color:var(--txt);border-radius:7px;padding:5px 0;font-size:9px;font-weight:800;cursor:pointer}
+.tf button.active{background:linear-gradient(135deg,var(--purple),#6d3fef);
+  border-color:transparent;color:#fff}
+.tf button:active{transform:scale(.95)}
+
+/* ==== Trade ==== */
+.amt-wrap{position:relative;margin-bottom:6px}
+.amt-wrap input{width:100%;padding:9px;border-radius:9px;border:2px solid var(--line);
+  background:var(--card2);color:var(--gold);font-size:16px;font-weight:900;
+  text-align:center;outline:none}
+.amt-wrap input:focus{border-color:var(--blue)}
+.amt-wrap .unit{position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  font-size:9px;color:var(--muted);font-weight:700}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
+.quick button{background:var(--card2);border:1px solid var(--line);color:var(--txt);
+  border-radius:7px;padding:6px 0;font-size:10px;font-weight:800;cursor:pointer}
+.quick button:active{background:var(--blue);border-color:var(--blue)}
+.direction{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.dir-btn{padding:12px 6px;border:none;border-radius:12px;font-size:13px;font-weight:900;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;
+  box-shadow:0 5px 16px rgba(0,0,0,.35);transition:.15s}
+.dir-btn:active{transform:scale(.95)}
+.dir-btn.up{background:linear-gradient(180deg,#00e39d,#00a86f);color:#03261b}
+.dir-btn.down{background:linear-gradient(180deg,#ff4d5e,#d62f41);color:#2a0407}
+.dir-btn .arrow{font-size:18px;line-height:1}
+.timer{text-align:center;margin-top:7px;font-size:10px;color:var(--muted);
+  background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px;font-weight:600}
+.timer b{color:var(--gold);font-size:15px;font-weight:900;display:block;margin-top:2px}
+
+/* ==== Lists ==== */
+.orow{display:flex;justify-content:space-between;align-items:center;
+  padding:7px 0;border-bottom:1px solid var(--line);font-size:11px}
+.orow:last-child{border-bottom:none}
+.orow .lft{display:flex;flex-direction:column;gap:2px}
+.orow .asset{font-weight:800;font-size:11px}
+.orow .sub{font-size:9px;color:var(--muted)}
+.orow .rgt{text-align:left;display:flex;flex-direction:column;gap:2px;align-items:flex-end}
+.up-tag{color:var(--green);font-weight:800}
+.dn-tag{color:var(--red);font-weight:800}
+.st{font-size:8px;padding:2px 6px;border-radius:20px;font-weight:800}
+.st-open{background:rgba(255,201,77,.15);color:var(--gold)}
+.st-won{background:rgba(0,227,157,.15);color:var(--green)}
+.st-lost{background:rgba(255,77,94,.15);color:var(--red)}
+.empty{text-align:center;color:var(--muted);font-size:10px;padding:10px;opacity:.7}
+
+/* ==== Account rows ==== */
+.acc-row{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid var(--line);font-size:11px}
+.acc-row:last-child{border-bottom:none}
+.acc-row .k{color:var(--muted);font-size:10px}
+.acc-row .v{font-weight:800}
+
+/* ==== Tasks ==== */
+.task{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:none}
+.task .t-ic{width:30px;height:30px;border-radius:9px;background:var(--card2);
+  display:flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 auto}
+.task .t-body{flex:1}
+.task .t-name{font-size:11px;font-weight:800}
+.task .t-desc{font-size:9px;color:var(--muted);margin-bottom:4px}
+.bar{height:5px;border-radius:4px;background:#1b2532;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;
+  background:linear-gradient(90deg,#00e39d,#3d8bfd);width:0;transition:.4s}
+
+/* ==== Buttons ==== */
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--txt);
+  border-radius:9px;padding:8px 10px;font-size:11px;font-weight:800;cursor:pointer;width:100%}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--blue),var(--purple));
+  border-color:transparent;color:#fff}
+.btn.danger{background:rgba(255,77,94,.12);border-color:rgba(255,77,94,.35);color:var(--red)}
+
+/* ==== Settings ==== */
+.set-input{width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);
+  background:var(--card2);color:var(--txt);font-size:11px;outline:none;margin-bottom:6px}
+.set-input:focus{border-color:var(--blue)}
+
+/* ==== Toast ==== */
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(70px);
+  background:#1a2230;border:1px solid var(--line);padding:10px 16px;
+  border-radius:10px;font-size:11px;font-weight:700;transition:.3s;
+  pointer-events:none;z-index:999;box-shadow:0 8px 26px rgba(0,0,0,.5);
+  max-width:88%;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
 
-<div class="top">
-  <h1>🪙 QUO Trade</h1>
-  <div class="user" id="userName">—</div>
+<div class="header">
+  <button class="burger" id="burger"><span></span><span></span><span></span></button>
+  <div class="logo"><span class="coin">🪙</span>QUO Trade</div>
+  <div class="who" id="who">—</div>
 </div>
 
-<div class="balance-card">
-  <div class="balance-label">رصيدك من عملة QUO</div>
-  <div class="balance-amount"><span id="balance">0</span><small>QUO</small></div>
-  <div class="stats">
-    <div class="stat"><div class="l">حقوق الملكية</div><div class="v gold" id="equity">0</div></div>
-    <div class="stat"><div class="l">قيمة المحفظة</div><div class="v" id="holdVal">0</div></div>
-    <div class="stat"><div class="l">أرباح الجلسة</div><div class="v" id="sessionPnl">0</div></div>
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="av">🪙</div>
+    <div>
+      <div class="nm" id="dName">المستخدم</div>
+      <div class="sub" id="dId">—</div>
+    </div>
+  </div>
+  <div class="menu-sep">القائمة</div>
+  <div class="menu-item active" data-view="home"><span class="ic">📈</span>الرئيسية</div>
+  <div class="menu-item" data-view="account"><span class="ic">👤</span>حسابي</div>
+  <div class="menu-item" data-view="history"><span class="ic">📜</span>السجل</div>
+  <div class="menu-item" data-view="tasks"><span class="ic">🎯</span>المهام</div>
+  <div class="menu-sep">عام</div>
+  <div class="menu-item" data-view="settings"><span class="ic">⚙️</span>الإعدادات</div>
+</div>
+
+<!-- ===== VIEW: HOME ===== -->
+<div class="view active" id="view-home">
+  <div class="balance">
+    <div class="b-label">رصيد QUO</div>
+    <div class="b-val"><span id="bal">0</span><small>QUO</small></div>
+    <div class="b-grid">
+      <div class="b-cell"><div class="l">حقوق الملكية</div><div class="v y" id="eq">0</div></div>
+      <div class="b-cell"><div class="l">ربح الجلسة</div><div class="v" id="pnl">0</div></div>
+      <div class="b-cell"><div class="l">نشطة</div><div class="v" id="actv">0</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>الرسم البياني</div>
+    <div class="symbols" id="syms"><div class="empty">جارٍ التحميل...</div></div>
+    <div class="chart-wrap">
+      <span class="live-dot">مباشر</span>
+      <div class="price-overlay" id="priceTag"><span>—</span><span class="chg">—</span></div>
+      <div id="chart"></div>
+    </div>
+    <div class="tf" id="tf">
+      <button data-tf="1m" class="active">1د</button>
+      <button data-tf="5m">5د</button>
+      <button data-tf="15m">15د</button>
+      <button data-tf="1h">1س</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>خيار ثنائي</div>
+    <div class="amt-wrap">
+      <input id="amt" type="number" min="10" step="10" value="100" placeholder="0">
+      <span class="unit">QUO</span>
+    </div>
+    <div class="quick">
+      <button onclick="setAmt(10)">10</button>
+      <button onclick="setAmt(50)">50</button>
+      <button onclick="setAmt(100)">100</button>
+      <button onclick="setAmt(500)">500</button>
+    </div>
+    <div class="direction">
+      <button class="dir-btn up" onclick="placeBinary('up')"><span class="arrow">⬆</span>صعود</button>
+      <button class="dir-btn down" onclick="placeBinary('down')"><span class="arrow">⬇</span>نزول</button>
+    </div>
+    <div class="timer" id="timer">جاهز للتنفيذ</div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>الصفقات النشطة</div>
+    <div id="openBox"><div class="empty">لا صفقات</div></div>
   </div>
 </div>
 
-<div class="card">
-  <h2>📈 الأسعار اللحظية</h2>
-  <div class="markets" id="markets"></div>
-</div>
-
-<div class="card">
-  <h2>⚡ تنفيذ صفقة</h2>
-  <div class="trade-row">
-    <select id="assetSel"></select>
-    <input id="qtyInput" type="number" step="any" min="0" placeholder="الكمية">
+<!-- ===== VIEW: ACCOUNT ===== -->
+<div class="view" id="view-account">
+  <div class="balance">
+    <div class="b-label">رصيد QUO</div>
+    <div class="b-val"><span id="accBal">0</span><small>QUO</small></div>
   </div>
-  <div class="est">
-    <span>التكلفة التقديرية:</span>
-    <b id="estCost">0 QUO</b>
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>معلومات الحساب</div>
+    <div class="acc-row"><span class="k">المعرف</span><span class="v" id="accId">—</span></div>
+    <div class="acc-row"><span class="k">المستخدم</span><span class="v" id="accUser">—</span></div>
+    <div class="acc-row"><span class="k">حقوق الملكية</span><span class="v y" id="accEq">0</span></div>
+    <div class="acc-row"><span class="k">قيمة المحفظة</span><span class="v" id="accHold">0</span></div>
+    <div class="acc-row"><span class="k">بداية الجلسة</span><span class="v" id="accStart">—</span></div>
+    <div class="acc-row"><span class="k">ربح الجلسة</span><span class="v" id="accPnl">0</span></div>
   </div>
-  <div class="btn-row">
-    <button class="btn buy" onclick="doTrade('buy')">شراء</button>
-    <button class="btn sell" onclick="doTrade('sell')">بيع</button>
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>إجراءات</div>
+    <button class="btn primary" onclick="endSession()">إنهاء الجلسة</button>
   </div>
 </div>
 
-<div class="card holdings">
-  <h2>💼 محفظتك</h2>
-  <div id="holdingsBox"><div class="empty">لا توجد أصول</div></div>
-</div>
-
-<div class="card history">
-  <h2>🧾 آخر الصفقات</h2>
-  <div id="historyBox"><div class="empty">لا توجد صفقات</div></div>
-</div>
-
-<div class="card">
-  <h2>🔄 الجلسة</h2>
-  <div class="est">
-    <span>بدأت:</span>
-    <b id="sessionStart">—</b>
+<!-- ===== VIEW: HISTORY ===== -->
+<div class="view" id="view-history">
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>خيارات ثنائية</div>
+    <div id="histBin"><div class="empty">لا سجل</div></div>
   </div>
-  <button class="btn ghost full" onclick="endSession()">إنهاء الجلسة</button>
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>تداول فوري</div>
+    <div id="histSpot"><div class="empty">لا سجل</div></div>
+  </div>
 </div>
 
-<div class="toast" id="toast"></div><script>
-const tg = window.Telegram.WebApp;
-tg.ready(); tg.expand();
-const INIT = tg.initData || "";
-const USER = tg.initDataUnsafe?.user || {};
-const API = "";
+<!-- ===== VIEW: TASKS ===== -->
+<div class="view" id="view-tasks">
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>المهام اليومية</div>
+    <div id="tasksBox"><div class="empty">جارٍ الحساب...</div></div>
+  </div>
+</div>
 
-document.getElementById("userName").textContent = USER.username ? "@" + USER.username : (USER.first_name || "—");
+<!-- ===== VIEW: SETTINGS ===== -->
+<div class="view" id="view-settings">
+  <div class="card">
+    <div class="card-h"><span class="dot"></span>عنوان الخادم</div>
+    <input class="set-input" id="apiBase" placeholder="http://127.0.0.1:8081">
+    <button class="btn primary" id="saveApi">حفظ</button>
+  </div>
+</div>
 
-function toast(msg){
-  const t = document.getElementById("toast");
-  t.textContent = msg; t.classList.add("show");
-  setTimeout(()=>t.classList.remove("show"), 2500);
+<div class="toast" id="toast"></div>
+<script>
+const $ = id => document.getElementById(id);
+const tg = window.Telegram.WebApp || { initData:'', initDataUnsafe:{} };
+try { tg.ready && tg.ready(); tg.expand && tg.expand(); } catch(e) {}
+
+const INIT = tg.initData || '';
+const USER = (tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+
+let API_BASE = localStorage.getItem('quo_api_base');
+if (API_BASE === null) {
+  API_BASE = (location.hostname === '127.0.0.1' || location.hostname === 'localhost')
+    ? 'http://127.0.0.1:8081' : '';
 }
 
-async function api(path, opts={}){
-  const url = API + path + (path.includes("?") ? "&" : "?") + "initData=" + encodeURIComponent(INIT);
+let prices = {}, symbols = [], symbol = 'BTCUSDT', tf = '1m';
+let me = null, binTrades = [], spotTrades = [];
+let chart = null, candleSeries = null, lw = false, chartEl = null;
+
+function fmt(n, d) {
+  n = Number(n || 0);
+  if (d === undefined) d = 2;
+  if (Math.abs(n) >= 1000) return n.toFixed(1);
+  return n.toFixed(d);
+}
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2300);
+}
+async function api(path, opts) {
+  let url = API_BASE + path;
+  url += (url.includes('?') ? '&' : '?') + 'initData=' + encodeURIComponent(INIT);
   const r = await fetch(url, opts);
   return await r.json();
 }
 
-let PRICES = {};
-let ASSETS = [];
+/* ===== Chart ===== */
+let _candlesLoaded = false;
+let lastCandleTime = 0;
 
-function fmt(n, d=4){
-  if(n === undefined || n === null) return "0";
-  n = Number(n);
-  if(Math.abs(n) >= 1000) return n.toFixed(2);
-  return n.toFixed(d);
-}
+function initChart() {
+  chartEl = $('chart');
+  if (window.LightweightCharts) {
+    lw = true;
+    chart = LightweightCharts.createChart(chartEl, {
+      width: chartEl.clientWidth,
+      height: 210,
+      layout: {
+        background: { color: '#0a0f16' },
+        textColor: '#6b7a91',
+        fontSize: 10,
+        fontFamily: 'Tahoma, sans-serif'
+      },
+      grid: {
+        vertLines: { color: 'rgba(34,45,61,0.55)' },
+        horzLines: { color: 'rgba(34,45,61,0.55)' }
+      },
+      crosshair: {
+        mode: LightweightCharts.CrosshairMode.Normal,
+        vertLine: { color: '#3d8bfd', width: 1, style: 2, labelBackgroundColor: '#3d8bfd' },
+        horzLine: { color: '#3d8bfd', width: 1, style: 2, labelBackgroundColor: '#3d8bfd' }
+      },
+      rightPriceScale: {
+        borderColor: '#1d2735',
+        scaleMargins: { top: 0.08, bottom: 0.22 },
+        autoScale: true
+      },
+      timeScale: {
+        borderColor: '#1d2735',
+        timeVisible: true,
+        secondsVisible: false,
+        rightOffset: 4,
+        barSpacing: 7,
+        minBarSpacing: 2
+      },
+      handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+      handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
+      localization: {
+        priceFormatter: p => Number(p).toFixed(p > 100 ? 2 : p > 1 ? 3 : 5)
+      }
+    });
 
-function renderMarkets(){
-  const box = document.getElementById("markets");
-  box.innerHTML = "";
-  ASSETS.forEach(a=>{
-    const div = document.createElement("div");
-    div.className = "mkt";
-    div.innerHTML = `<div class="sym">${a.replace("USDT","")}</div>
-                     <div class="pr">${fmt(PRICES[a] || 0, 2)}</div>`;
-    div.onclick = ()=>{ document.getElementById("assetSel").value = a; updateEst(); };
-    box.appendChild(div);
-  });
-}
+    candleSeries = chart.addCandlestickSeries({
+      upColor: '#00e39d',
+      downColor: '#ff4d5e',
+      borderUpColor: '#00e39d',
+      borderDownColor: '#ff4d5e',
+      wickUpColor: '#00e39d',
+      wickDownColor: '#ff4d5e',
+      priceLineVisible: true,
+      priceLineColor: '#ffc94d',
+      priceLineWidth: 1,
+      lastValueVisible: true
+    });
 
-function renderAssetSelect(){
-  const sel = document.getElementById("assetSel");
-  sel.innerHTML = ASSETS.map(a=>`<option value="${a}">${a}</option>`).join("");
-  sel.onchange = updateEst;
-}
+    try {
+      window.volSeries = chart.addHistogramSeries({
+        priceFormat: { type: 'volume' },
+        priceScaleId: '',
+        scaleMargins: { top: 0.82, bottom: 0 }
+      });
+    } catch(e) {}
 
-function updateEst(){
-  const a = document.getElementById("assetSel").value;
-  const q = parseFloat(document.getElementById("qtyInput").value || 0);
-  const p = PRICES[a] || 0;
-  document.getElementById("estCost").textContent = fmt(q * p, 2) + " QUO";
-}
-
-document.getElementById("qtyInput").addEventListener("input", updateEst);
-
-async function loadPrices(){
-  const r = await api("/api/prices");
-  if(r.ok){ PRICES = r.prices; ASSETS = Object.keys(PRICES).sort(); renderMarkets(); renderAssetSelect(); updateEst(); }
-}
-
-async function loadMe(){
-  const r = await api("/api/me");
-  if(!r.ok) return toast("خطأ في المصادقة");
-  document.getElementById("balance").textContent = fmt(r.coins, 2);
-  document.getElementById("equity").textContent = fmt(r.equity, 2);
-  document.getElementById("holdVal").textContent = fmt(r.holdings_value, 2);
-  const pnl = r.session?.pnl || 0;
-  const pnlEl = document.getElementById("sessionPnl");
-  pnlEl.textContent = (pnl >= 0 ? "+" : "") + fmt(pnl, 2);
-  pnlEl.className = "v " + (pnl >= 0 ? "green" : "red");
-  document.getElementById("sessionStart").textContent = (r.session?.start || "—").slice(0, 16);
-
-  const box = document.getElementById("holdingsBox");
-  if(!r.holdings || !r.holdings.length){
-    box.innerHTML = '<div class="empty">لا توجد أصول</div>';
+    if (window.ResizeObserver) {
+      new ResizeObserver(() => {
+        if (chart && chartEl) chart.applyOptions({ width: chartEl.clientWidth, height: 210 });
+      }).observe(chartEl);
+    }
   } else {
-    box.innerHTML = r.holdings.map(h=>`
-      <div class="hrow">
-        <div>
-          <div class="name">${h.asset.replace("USDT","")}</div>
-          <div class="sub">${fmt(h.qty,4)} @ ${fmt(h.avg,2)}</div>
-        </div>
-        <div class="val">${fmt(h.value,2)} QUO</div>
-      </div>`).join("");
+    const cv = document.createElement('canvas');
+    cv.width = chartEl.clientWidth;
+    cv.height = 210;
+    cv.style.width = '100%';
+    cv.style.height = '210px';
+    cv.style.display = 'block';
+    chartEl.appendChild(cv);
+    chartEl._cv = cv;
   }
 }
 
-async function loadHistory(){
-  const r = await api("/api/history");
-  if(!r.ok) return;
-  const box = document.getElementById("historyBox");
-  if(!r.trades || !r.trades.length){
-    box.innerHTML = '<div class="empty">لا توجد صفقات</div>'; return;
+function drawFallback(cands) {
+  const cv = chartEl._cv;
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  const w = cv.width, h = cv.height, padR = 52, padT = 10, padB = 22;
+  ctx.clearRect(0, 0, w, h);
+
+  const max = Math.max(...cands.map(c => c.h));
+  const min = Math.min(...cands.map(c => c.l));
+  const range = (max - min) || 1;
+  const chartW = w - padR - 8;
+  const chartH = h - padT - padB;
+  const bw = Math.max(2, chartW / cands.length * 0.62);
+
+  const y = v => padT + (max - v) / range * chartH;
+  const x = i => 8 + (i + 0.5) * chartW / cands.length;
+
+  ctx.strokeStyle = 'rgba(34,45,61,.55)';
+  ctx.fillStyle = '#6b7a91';
+  ctx.font = '9px Tahoma';
+  ctx.lineWidth = 1;
+
+  for (let i = 0; i <= 4; i++) {
+    const gy = padT + chartH * i / 4;
+    const val = max - range * i / 4;
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(chartW + 8, gy); ctx.stroke();
+    ctx.fillText(val.toFixed(val > 100 ? 2 : val > 1 ? 3 : 5), chartW + 12, gy + 3);
   }
-  box.innerHTML = r.trades.map(t=>`
-    <div class="hrow">
-      <div>
-        <span class="${t.side==='buy'?'side-buy':'side-sell'}">${t.side==='buy'?'شراء':'بيع'}</span>
-        ${t.asset.replace("USDT","")}
-        <div class="sub">${fmt(t.qty,4)} @ ${fmt(t.price,2)}</div>
-      </div>
-      <div class="sub">${(t.ts||"").slice(11,16)}${t.pnl?` · ${fmt(t.pnl,2)}`:""}</div>
-    </div>`).join("");
-}
 
-async function doTrade(side){
-  const asset = document.getElementById("assetSel").value;
-  const qty = parseFloat(document.getElementById("qtyInput").value || 0);
-  if(!qty || qty <= 0) return toast("أدخل كمية صحيحة");
-  const r = await api("/api/trade", {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: JSON.stringify({ initData: INIT, asset, side, qty })
+  cands.forEach((c, i) => {
+    const cx = x(i);
+    const up = c.c >= c.o;
+    ctx.strokeStyle = up ? '#00e39d' : '#ff4d5e';
+    ctx.fillStyle = up ? '#00e39d' : '#ff4d5e';
+
+    ctx.beginPath();
+    ctx.moveTo(cx, y(c.h));
+    ctx.lineTo(cx, y(c.l));
+    ctx.stroke();
+
+    const yo = y(c.o), yc = y(c.c);
+    const top = Math.min(yo, yc);
+    const bh = Math.max(1, Math.abs(yc - yo));
+    ctx.fillRect(cx - bw/2, top, bw, bh);
   });
-  if(!r.ok) return toast("❌ " + (r.error || "خطأ"));
-  toast(side === "buy" ? `✅ اشتريت ${fmt(qty,4)} ${asset.replace("USDT","")}` : `✅ بعت ${fmt(qty,4)} بربح ${fmt(r.pnl,2)}`);
-  document.getElementById("qtyInput").value = "";
-  updateEst(); loadMe(); loadHistory();
+
+  const last = cands[cands.length - 1].c;
+  const ly = y(last);
+  ctx.strokeStyle = 'rgba(255,201,77,.7)';
+  ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(chartW + 8, ly); ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#ffc94d';
+  ctx.fillRect(chartW + 10, ly - 8, 42, 16);
+  ctx.fillStyle = '#0a0f16';
+  ctx.fillText(last.toFixed(last > 100 ? 2 : last > 1 ? 3 : 5), chartW + 13, ly + 3);
 }
 
-async function endSession(){
-  const r = await api("/api/session/end", {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: JSON.stringify({ initData: INIT })
+function toLwCandle(c) {
+  return { time: Math.floor(c.t / 1000), open: c.o, high: c.h, low: c.l, close: c.c };
+}
+
+function setChartData(cands, fit) {
+  if (!cands || !cands.length) return;
+
+  if (lw && candleSeries) {
+    candleSeries.setData(cands.map(toLwCandle));
+
+    if (window.volSeries) {
+      window.volSeries.setData(cands.map(c => ({
+        time: Math.floor(c.t / 1000),
+        value: c.v,
+        color: c.c >= c.o ? 'rgba(0,227,157,.35)' : 'rgba(255,77,94,.35)'
+      })));
+    }
+
+    if (fit) {
+      try { chart.timeScale().fitContent(); } catch(e) {}
+      try { chart.timeScale().scrollToRealTime(); } catch(e) {}
+    }
+    lastCandleTime = cands[cands.length - 1].t;
+  } else {
+    drawFallback(cands);
+  }
+
+  const first = cands[0].o;
+  const last = cands[cands.length - 1].c;
+  const chg = ((last - first) / first) * 100;
+
+  $('priceTag').innerHTML =
+    '<span>' + fmt(last, 2) + '</span>' +
+    '<span class="chg ' + (chg >= 0 ? 'chg-up' : 'chg-dn') + '">' +
+    (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%</span>';
+}
+
+function updateChartLive(cands) {
+  if (!cands || !cands.length) return;
+
+  if (!lw || !candleSeries) {
+    drawFallback(cands);
+    return;
+  }
+
+  const last = cands[cands.length - 1];
+  candleSeries.update(toLwCandle(last));
+
+  if (window.volSeries) {
+    window.volSeries.update({
+      time: Math.floor(last.t / 1000),
+      value: last.v,
+      color: last.c >= last.o ? 'rgba(0,227,157,.35)' : 'rgba(255,77,94,.35)'
+    });
+  }
+
+  if (last.t > lastCandleTime) {
+    lastCandleTime = last.t;
+    try { chart.timeScale().scrollToRealTime(); } catch(e) {}
+  }
+
+  const first = cands[0].o;
+  const chg = ((last.c - first) / first) * 100;
+
+  $('priceTag').innerHTML =
+    '<span>' + fmt(last.c, 2) + '</span>' +
+    '<span class="chg ' + (chg >= 0 ? 'chg-up' : 'chg-dn') + '">' +
+    (chg >= 0 ? '+' : '') + chg.toFixed(2) + '%</span>';
+}
+
+/* ===== Data loaders ===== */
+async function loadPrices() {
+  try {
+    const r = await api('/api/prices');
+    if (r.ok) {
+      prices = r.prices;
+      if (!symbols.length) {
+        symbols = Object.keys(prices).sort();
+        renderSymbols();
+      } else {
+        symbols.forEach(s => {
+          const el = $('sp-' + s);
+          if (el && prices[s]) el.textContent = fmt(prices[s], 2);
+        });
+      }
+    }
+  } catch(e) {}
+}
+
+function renderSymbols() {
+  const box = $('syms');
+  box.innerHTML = '';
+  symbols.forEach(s => {
+    const d = document.createElement('div');
+    d.className = 'sym' + (s === symbol ? ' active' : '');
+    d.id = 'sym-' + s;
+    d.innerHTML =
+      '<span>' + s.replace('USDT','') + '</span>' +
+      '<span class="pr" id="sp-' + s + '">' + fmt(prices[s], 2) + '</span>';
+
+    d.onclick = () => {
+      symbol = s;
+      document.querySelectorAll('.sym').forEach(x => x.classList.remove('active'));
+      d.classList.add('active');
+      _candlesLoaded = false;
+      loadCandles();
+    };
+    box.appendChild(d);
   });
-  if(r.ok){ toast("✅ أُغلقت الجلسة"); loadMe(); }
 }
 
-async function boot(){
-  await loadPrices();
-  await loadMe();
-  await loadHistory();
-  setInterval(loadPrices, 5000);
-  setInterval(loadMe, 8000);
+async function loadCandles() {
+  try {
+    const r = await api('/api/candles?symbol=' + symbol + '&interval=' + tf + '&limit=150');
+    if (!r.ok || !r.candles || !r.candles.length) return;
+
+    if (!_candlesLoaded) {
+      setChartData(r.candles, true);
+      _candlesLoaded = true;
+    } else {
+      updateChartLive(r.candles);
+    }
+  } catch(e) {}
 }
-boot();
+
+async function loadMe() {
+  try {
+    const r = await api('/api/me');
+    if (!r.ok) return;
+    me = r;
+
+    $('bal').textContent = fmt(r.coins, 2);
+    $('eq').textContent = fmt(r.equity, 2);
+
+    const pnl = (r.session && r.session.pnl) || 0;
+    const p = $('pnl');
+    p.textContent = (pnl >= 0 ? '+' : '') + fmt(pnl, 2);
+    p.className = 'v ' + (pnl >= 0 ? 'g' : 'r');
+
+    renderAccount();
+  } catch(e) {}
+}
+
+async function loadOpen() {
+  try {
+    const r = await api('/api/binary/open');
+    if (!r.ok) return;
+    binTrades = r.trades || [];
+    renderOpen();
+    renderHistory();
+    renderTasks();
+
+    const act = binTrades.filter(t => t.status === 'open').length;
+    $('actv').textContent = act;
+  } catch(e) {}
+}
+
+async function loadSpot() {
+  try {
+    const r = await api('/api/history');
+    if (!r.ok) return;
+    spotTrades = r.trades || [];
+    renderHistory();
+    renderTasks();
+  } catch(e) {}
+}
+
+/* ===== Render ===== */
+function renderAccount() {
+  if (!me) return;
+  $('accBal').textContent = fmt(me.coins, 2);
+  $('accId').textContent = me.uid || '—';
+  $('accUser').textContent = USER.username ? '@' + USER.username : (USER.first_name || '—');
+  $('accEq').textContent = fmt(me.equity, 2);
+  $('accHold').textContent = fmt(me.holdings_value, 2);
+  $('accStart').textContent = me.session ? (me.session.start || '—').slice(0, 16) : '—';
+  const pnl = (me.session && me.session.pnl) || 0;
+  const el = $('accPnl');
+  el.textContent = (pnl >= 0 ? '+' : '') + fmt(pnl, 2);
+  el.className = 'v ' + (pnl >= 0 ? 'g' : 'r');
+}
+function renderOpen() {
+  const box = $('openBox');
+  if (!binTrades.length) {
+    box.innerHTML = '<div class="empty">لا صفقات</div>';
+    return;
+  }
+  box.innerHTML = binTrades.slice(0, 8).map(t => {
+    const side = t.side === 'up' ? '<span class="up-tag">⬆ صعود</span>' : '<span class="dn-tag">⬇ نزول</span>';
+    let stTxt = 'مفتوح', stCls = 'st-open';
+    if (t.status === 'won') { stTxt = 'ربح ' + fmt(t.payout, 1); stCls = 'st-won'; }
+    else if (t.status === 'lost') { stTxt = 'خسارة'; stCls = 'st-lost'; }
+    return '<div class="orow">' +
+      '<div class="lft"><span class="asset">' + t.asset.replace('USDT','') + '</span>' +
+      '<span class="sub">' + fmt(t.amount, 1) + ' QUO · ' + (t.ts || '').slice(11,16) + '</span></div>' +
+      '<div class="rgt">' + side + '<span class="st ' + stCls + '">' + stTxt + '</span></div>' +
+      '</div>';
+  }).join('');
+}
+function renderHistory() {
+  const b = $('histBin');
+  if (!binTrades.length) b.innerHTML = '<div class="empty">لا سجل</div>';
+  else b.innerHTML = binTrades.map(t => {
+    const side = t.side === 'up' ? '<span class="up-tag">⬆</span>' : '<span class="dn-tag">⬇</span>';
+    const res = t.status === 'won' ? '<span class="st st-won">+' + fmt(t.payout, 1) + '</span>'
+      : t.status === 'lost' ? '<span class="st st-lost">-' + fmt(t.amount, 1) + '</span>'
+      : '<span class="st st-open">مفتوح</span>';
+    return '<div class="orow">' +
+      '<div class="lft"><span class="asset">' + t.asset.replace('USDT','') + ' ' + side + '</span>' +
+      '<span class="sub">دخول ' + fmt(t.entry_price, 2) + ' · ' + (t.ts || '').slice(0,16).replace('T',' ') + '</span></div>' +
+      '<div class="rgt">' + res + '</div></div>';
+  }).join('');
+
+  const s = $('histSpot');
+  if (!spotTrades.length) s.innerHTML = '<div class="empty">لا سجل</div>';
+  else s.innerHTML = spotTrades.map(t => {
+    const side = t.side === 'buy' ? '<span class="up-tag">شراء</span>' : '<span class="dn-tag">بيع</span>';
+    return '<div class="orow">' +
+      '<div class="lft"><span class="asset">' + t.asset.replace('USDT','') + ' · ' + side + '</span>' +
+      '<span class="sub">' + fmt(t.qty, 4) + ' @ ' + fmt(t.price, 2) + '</span></div>' +
+      '<div class="rgt"><span class="sub">' + (t.ts || '').slice(11,16) + '</span></div></div>';
+  }).join('');
+}
+function renderTasks() {
+  const box = $('tasksBox');
+  const all = binTrades.length + spotTrades.length;
+  const won = binTrades.filter(t => t.status === 'won').length;
+  const assets = {};
+  binTrades.forEach(t => assets[t.asset] = 1);
+  spotTrades.forEach(t => assets[t.asset] = 1);
+  const uniq = Object.keys(assets).length;
+  const tasks = [
+    { ic:'🎯', name:'أول صفقة', desc:'نفّذ أول صفقة', cur: Math.min(all,1), max:1 },
+    { ic:'📊', name:'5 صفقات', desc:'نفّذ 5 صفقات', cur: Math.min(all,5), max:5 },
+    { ic:'🏆', name:'صفقة رابحة', desc:'اربح صفقة واحدة', cur: Math.min(won,1), max:1 },
+    { ic:'🌐', name:'3 أصول', desc:'تداول 3 أصول مختلفة', cur: Math.min(uniq,3), max:3 }
+  ];
+  box.innerHTML = tasks.map(t => {
+    const pct = Math.round(t.cur / t.max * 100);
+    const done = t.cur >= t.max;
+    return '<div class="task">' +
+      '<div class="t-ic">' + t.ic + '</div>' +
+      '<div class="t-body">' +
+      '<div class="t-name">' + t.name + (done ? ' ✅' : '') + '</div>' +
+      '<div class="t-desc">' + t.desc + ' (' + t.cur + '/' + t.max + ')</div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '</div></div>';
+  }).join('');
+}
+
+/* ===== Actions ===== */
+function setAmt(v) { $('amt').value = v; }
+async function placeBinary(side) {
+  const amount = parseFloat($('amt').value || 0);
+  if (!amount || amount < 10) return toast('الحد الأدنى 10 QUO');
+  try {
+    const r = await api('/api/binary', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ initData: INIT, asset: symbol, side: side, amount: amount, duration: 60 })
+    });
+    if (!r.ok) return toast('❌ ' + (r.error || 'خطأ'));
+    toast(side === 'up' ? '✅ صعود 60 ثانية' : '✅ نزول 60 ثانية');
+    loadMe(); loadOpen();
+  } catch(e) { toast('تعذر الاتصال بالخادم'); }
+}
+async function endSession() {
+  try {
+    const r = await api('/api/session/end', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ initData: INIT })
+    });
+    if (r.ok) { toast('✅ أُنهيت الجلسة'); loadMe(); }
+  } catch(e) {}
+}
+
+/* ===== Timer ===== */
+setInterval(() => {
+  const open = binTrades.filter(t => t.status === 'open');
+  const el = $('timer');
+  if (!open.length) {
+    el.innerHTML = 'جاهز للتنفيذ';
+    el.classList.remove('active');
+    return;
+  }
+  const nearest = open.reduce((a,b) => a.expiry_at < b.expiry_at ? a : b);
+  const left = Math.max(0, nearest.expiry_at - Math.floor(Date.now()/1000));
+  el.innerHTML = '⏱️ تنتهي خلال<b>' + left + ' ث</b>';
+  el.classList.add('active');
+}, 1000);
+
+/* ===== Navigation ===== */
+$('burger').onclick = () => document.body.classList.add('drawer-open');
+$('overlay').onclick = () => document.body.classList.remove('drawer-open');
+document.querySelectorAll('.menu-item').forEach(el => {
+  el.onclick = () => showView(el.dataset.view);
+});
+function showView(v) {
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+  const t = $('view-' + v);
+  if (t) t.classList.add('active');
+  document.querySelectorAll('.menu-item').forEach(x =>
+    x.classList.toggle('active', x.dataset.view === v));
+  document.body.classList.remove('drawer-open');
+  if (v === 'home') {
+    setTimeout(() => { if (chart && chartEl) chart.applyOptions({ width: chartEl.clientWidth }); }, 60);
+  }
+  if (v === 'account') renderAccount();
+  if (v === 'history') { loadOpen(); loadSpot(); }
+  if (v === 'tasks') { loadOpen(); loadSpot(); renderTasks(); }
+  if (v === 'settings') $('apiBase').value = API_BASE;
+}
+
+/* ===== Settings ===== */
+$('saveApi').onclick = () => {
+  let v = ($('apiBase').value || '').trim();
+  if (v.endsWith('/')) v = v.slice(0, -1);
+  localStorage.setItem('quo_api_base', v);
+  API_BASE = v;
+  toast('✅ حُفظ العنوان');
+  loadPrices(); loadCandles(); loadMe(); loadOpen();
+};
+
+/* ===== Timeframe buttons ===== */
+document.querySelectorAll('#tf button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#tf button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    tf = b.dataset.tf;
+    _candlesLoaded = false;
+    loadCandles();
+  };
+});
+
+/* ===== Init ===== */
+$('who').textContent = USER.username ? '@' + USER.username : (USER.first_name || '—');
+$('dName').textContent = USER.first_name || 'المستخدم';
+$('dId').textContent = 'ID ' + (USER.id || '—');
+
+initChart();
+loadPrices();
+loadCandles();
+loadMe();
+loadOpen();
+loadSpot();
+
+setInterval(loadPrices, 4000);
+setInterval(loadCandles, 2000);
+setInterval(loadMe, 8000);
+setInterval(loadOpen, 5000);
 </script>
 </body>
 </html>
-

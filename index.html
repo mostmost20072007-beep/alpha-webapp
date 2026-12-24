@@ -359,10 +359,9 @@ try { tg.ready && tg.ready(); tg.expand && tg.expand(); } catch(e) {}
 const INIT = tg.initData || '';
 const USER = (tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
 
-let API_BASE = localStorage.getItem('quo_api_base');
+let API_BASE = 'https://bringing-ann-vessels-monthly.trycloudflare.com';
 if (API_BASE === null) {
-  API_BASE = (location.hostname === '127.0.0.1' || location.hostname === 'localhost')
-    ? 'http://127.0.0.1:8081' : '';
+  API_BASE = 'https://bringing-ann-vessels-monthly.trycloudflare.com';
 }
 
 let prices = {}, symbols = [], symbol = 'BTCUSDT', tf = '1m';

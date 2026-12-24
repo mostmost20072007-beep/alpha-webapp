@@ -129,12 +129,14 @@ let TOKEN = localStorage.getItem('quo_admin_token') || '';
 
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2500)}
 
+const ADMIN_API_BASE = localStorage.getItem('admin_api_base') || '';
 async function api(path, opts={}){
+  const url = ADMIN_API_BASE + path;
   opts.headers = opts.headers || {};
   if (TOKEN) opts.headers['X-Admin-Token'] = TOKEN;
   if (opts.body && !opts.headers['Content-Type']) opts.headers['Content-Type'] = 'application/json';
   try {
-    const r = await fetch(path, opts);
+    const r = await fetch(url, opts);
     const j = await r.json().catch(()=>({}));
     if (r.status === 401) { toast('انتهت الجلسة'); doLogout(); }
     return j;
